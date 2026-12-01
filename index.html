@@ -8,16 +8,17 @@
 
   <style>
     :root {
-      --bg: #0b0e11;
-      --surface: #13181e;
-      --surface-2: #1a212a;
-      --border: #2a3441;
-      --green: #00a859;
-      --green-bright: #00e676;
-      --green-dark: #007d42;
-      --text: #f5f7fa;
-      --muted: #9aa7b8;
-      --danger: #ff5252;
+      --bg: #eef4f0;
+      --surface: #ffffff;
+      --surface-2: #f4f8f5;
+      --border: #d2e0d7;
+      --wimbledon: #00703c;
+      --wimbledon-dark: #00542d;
+      --green-vivid: #00a859;
+      --green-soft: #e4f4eb;
+      --text: #16211b;
+      --muted: #56685e;
+      --danger: #d93838;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -31,7 +32,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 18px 16px 36px;
+      padding: 16px 16px 36px;
     }
 
     .app {
@@ -39,19 +40,22 @@
       max-width: 820px;
     }
 
-    /* Header */
+    /* Header en Verde Wimbledon para que el logo blanco destaque al 100% */
     header {
+      background: var(--wimbledon);
+      color: #ffffff;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      padding-bottom: 14px;
-      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+      border-radius: 14px;
       margin-bottom: 16px;
+      box-shadow: 0 4px 14px rgba(0, 112, 60, 0.18);
     }
 
     .brand-logo {
-      height: 40px;
+      height: 38px;
       max-width: 220px;
       width: auto;
       display: block;
@@ -60,22 +64,21 @@
 
     .brand-fallback {
       display: none;
-      font-size: 1.6rem;
+      font-size: 1.55rem;
       font-weight: 900;
       letter-spacing: 2px;
       line-height: 1;
+      color: #ffffff;
       user-select: none;
     }
-    .brand-fallback .green { color: var(--green-bright); }
-    .brand-fallback .white { color: #ffffff; }
 
     .branch-badge {
-      background: var(--surface-2);
-      border: 1.5px solid var(--green);
-      color: var(--green-bright);
-      padding: 7px 12px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1.5px solid rgba(255, 255, 255, 0.55);
+      color: #ffffff;
+      padding: 7px 13px;
       border-radius: 8px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 800;
       letter-spacing: 1px;
       cursor: pointer;
@@ -83,88 +86,100 @@
     }
 
     /* Progress bar */
-    .progress-wrap { margin-bottom: 18px; }
+    .progress-wrap { margin-bottom: 16px; }
     .progress-meta {
       display: flex;
       justify-content: space-between;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       color: var(--muted);
       margin-bottom: 6px;
-      font-weight: 600;
+      font-weight: 700;
     }
     .progress-track {
-      height: 7px;
-      background: var(--surface-2);
+      height: 8px;
+      background: #dce8e0;
       border-radius: 99px;
       overflow: hidden;
-      border: 1px solid var(--border);
     }
     .progress-fill {
       height: 100%;
       width: 50%;
-      background: var(--green-bright);
+      background: linear-gradient(90deg, var(--wimbledon), var(--green-vivid));
       transition: width 0.3s ease;
     }
 
     /* Cards */
     .card {
       background: var(--surface);
-      border: 1px solid var(--border);
+      border: 1.5px solid var(--border);
       border-radius: 12px;
       padding: 16px 18px;
       margin-bottom: 14px;
+      box-shadow: 0 2px 8px rgba(0, 50, 25, 0.04);
     }
 
     .card.error {
       border-color: var(--danger);
+      box-shadow: 0 0 0 2px rgba(217, 56, 56, 0.12);
     }
 
     .q-title {
-      font-size: 1.04rem;
-      font-weight: 700;
+      font-size: 1.03rem;
+      font-weight: 800;
       margin: 0 0 12px;
       display: flex;
       align-items: baseline;
       gap: 8px;
+      color: var(--text);
     }
     .q-num {
-      color: var(--green-bright);
+      color: var(--wimbledon);
       font-weight: 900;
     }
     .req {
-      color: var(--green-bright);
-      font-size: 0.74rem;
+      color: var(--wimbledon);
+      background: var(--green-soft);
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 0.7rem;
       margin-left: auto;
       text-transform: uppercase;
-      letter-spacing: 0.6px;
+      letter-spacing: 0.5px;
       font-weight: 800;
+      white-space: nowrap;
     }
 
     /* Botones compactos y uniformes */
     .options-grid {
       display: grid;
       gap: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 6px;
     }
     .grid-3 { grid-template-columns: repeat(3, 1fr); }
     .grid-4 { grid-template-columns: repeat(4, 1fr); }
+    .grid-5 { grid-template-columns: repeat(5, 1fr); }
 
     .opt-btn {
       background: var(--surface-2);
       border: 1.5px solid var(--border);
       color: var(--text);
-      padding: 9px 8px;
-      min-height: 44px;
+      padding: 8px 6px;
+      min-height: 42px;
       border-radius: 8px;
-      font-size: 0.88rem;
-      font-weight: 600;
+      font-size: 0.86rem;
+      font-weight: 700;
       line-height: 1.2;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
       text-align: center;
-      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+      transition: all 0.14s ease;
+    }
+
+    .opt-btn:hover {
+      border-color: var(--wimbledon);
+      background: var(--green-soft);
     }
 
     .opt-btn:active {
@@ -172,19 +187,19 @@
     }
 
     .opt-btn.selected {
-      background: var(--green);
-      border-color: var(--green-bright);
+      background: var(--wimbledon);
+      border-color: var(--wimbledon-dark);
       color: #ffffff;
-      font-weight: 700;
+      box-shadow: 0 3px 8px rgba(0, 112, 60, 0.25);
     }
 
     /* Inputs */
     .field-label {
       display: block;
-      font-size: 0.84rem;
+      font-size: 0.83rem;
       color: var(--muted);
       margin-bottom: 5px;
-      font-weight: 600;
+      font-weight: 700;
     }
 
     input[type="text"],
@@ -193,22 +208,24 @@
     input[type="date"],
     textarea {
       width: 100%;
-      background: var(--bg);
+      background: #fbfdfb;
       border: 1.5px solid var(--border);
       color: var(--text);
       border-radius: 8px;
       padding: 10px 12px;
-      font-size: 0.94rem;
+      font-size: 0.93rem;
       font-family: inherit;
       outline: none;
     }
 
     input:focus, textarea:focus {
-      border-color: var(--green-bright);
+      border-color: var(--wimbledon);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(0, 112, 60, 0.12);
     }
 
     textarea {
-      min-height: 78px;
+      min-height: 76px;
       resize: vertical;
     }
 
@@ -228,10 +245,11 @@
     }
     .full-width { grid-column: 1 / -1; }
 
-    @media (max-width: 600px) {
+    @media (max-width: 640px) {
       .grid-3, .grid-4 { grid-template-columns: repeat(2, 1fr); }
+      .grid-5 { grid-template-columns: repeat(3, 1fr); }
       .form-grid { grid-template-columns: 1fr; }
-      .brand-logo { height: 32px; max-width: 175px; }
+      .brand-logo { height: 30px; max-width: 170px; }
     }
 
     /* Action buttons */
@@ -247,24 +265,22 @@
       border-radius: 10px;
       font-size: 1rem;
       font-weight: 800;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.4px;
       cursor: pointer;
       border: 2px solid transparent;
     }
 
     .btn-primary {
-      background: var(--green);
-      border-color: var(--green-bright);
+      background: var(--wimbledon);
+      border-color: var(--wimbledon-dark);
       color: #ffffff;
+      box-shadow: 0 4px 12px rgba(0, 112, 60, 0.24);
     }
-    .btn-primary:hover { background: var(--green-dark); }
-    .btn-primary:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
+    .btn-primary:hover { background: var(--green-vivid); border-color: var(--wimbledon); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
 
     .btn-secondary {
-      background: var(--surface-2);
+      background: #ffffff;
       border-color: var(--border);
       color: var(--text);
       flex: 0.42;
@@ -289,16 +305,17 @@
       padding: 46px 24px;
     }
     .thanks-badge {
-      width: 84px;
-      height: 84px;
+      width: 86px;
+      height: 86px;
       border-radius: 50%;
-      background: var(--green);
-      border: 3px solid var(--green-bright);
+      background: var(--wimbledon);
+      border: 4px solid var(--green-vivid);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       margin-bottom: 16px;
-      padding: 15px;
+      padding: 16px;
+      box-shadow: 0 6px 18px rgba(0, 112, 60, 0.25);
     }
     .thanks-badge img {
       width: 100%;
@@ -314,11 +331,12 @@
     .thanks-card h2 {
       margin: 0 0 8px;
       font-size: 1.7rem;
+      color: var(--wimbledon);
     }
     .thanks-card p {
       color: var(--muted);
       font-size: 1rem;
-      margin: 0 0 20px;
+      margin: 0 0 18px;
     }
   </style>
 </head>
@@ -332,9 +350,7 @@
           class="brand-logo"
           onerror="this.style.display='none'; document.getElementById('brandFallback').style.display='block';"
         />
-        <div class="brand-fallback" id="brandFallback">
-          <span class="green">CENTR☆L</span> <span class="white">WINGS</span>
-        </div>
+        <div class="brand-fallback" id="brandFallback">CENTR☆L WINGS</div>
       </div>
 
       <button type="button" class="branch-badge" id="branchBtn" title="Tocar para cambiar sucursal">
@@ -364,7 +380,7 @@
           </div>
           <div class="options-grid grid-3" data-single="entero">
             <button type="button" class="opt-btn" data-value="Ya nos había visitado">Ya nos había visitado</button>
-            <button type="button" class="opt-btn" data-value="Redes Sociales">Redes Sociales</button>
+            <button type="button" class="opt-btn" data-value="Redes Sociales/Radio">Redes Sociales / Radio</button>
             <button type="button" class="opt-btn" data-value="Recomendación">Recomendación</button>
             <button type="button" class="opt-btn" data-value="Otra sucursal">Otra sucursal</button>
             <button type="button" class="opt-btn" data-value="Pasando por la plaza">Pasando por la plaza</button>
@@ -382,10 +398,22 @@
             </div>
           </div>
 
-          <!-- Sub-pregunta: Redes sociales u Otra -->
+          <!-- Sub-pregunta: Redes Sociales / Radio -->
+          <div class="sub-box" id="redesBox">
+            <label class="field-label">¿Por cuál medio nos viste o escuchaste?</label>
+            <div class="options-grid grid-5" data-single="redes_detalle" style="margin-bottom: 0;">
+              <button type="button" class="opt-btn" data-value="TikTok">TikTok</button>
+              <button type="button" class="opt-btn" data-value="Facebook">Facebook</button>
+              <button type="button" class="opt-btn" data-value="Instagram">Instagram</button>
+              <button type="button" class="opt-btn" data-value="Foodie">Foodie</button>
+              <button type="button" class="opt-btn" data-value="Radio">Radio</button>
+            </div>
+          </div>
+
+          <!-- Sub-pregunta: Otra -->
           <div class="sub-box" id="enteroDetalleBox">
-            <label class="field-label" id="enteroDetalleLabel">¿Cuál?</label>
-            <input type="text" id="entero_detalle" placeholder="Ej. TikTok, Instagram, Facebook..." />
+            <label class="field-label">¿Cuál?</label>
+            <input type="text" id="entero_detalle" placeholder="Cuéntanos cómo nos conociste..." />
           </div>
         </div>
 
@@ -401,8 +429,10 @@
             <button type="button" class="opt-btn" data-value="Regular">Regular</button>
             <button type="button" class="opt-btn" data-value="Malo">Malo</button>
           </div>
-          <label class="field-label">¿Por qué de su respuesta?</label>
-          <input type="text" id="alimentos_porque" placeholder="Sabor, temperatura, porción, salsas..." />
+          <div class="sub-box" id="alimentos_porque_box">
+            <label class="field-label">¿Por qué de su respuesta?</label>
+            <input type="text" id="alimentos_porque" placeholder="Sabor, temperatura, porción, salsas..." />
+          </div>
         </div>
 
         <!-- 3. Bebidas -->
@@ -417,8 +447,10 @@
             <button type="button" class="opt-btn" data-value="Regular">Regular</button>
             <button type="button" class="opt-btn" data-value="Malo">Malo</button>
           </div>
-          <label class="field-label">¿Por qué de su respuesta?</label>
-          <input type="text" id="bebidas_porque" placeholder="Frías, preparación, presentación, variedad..." />
+          <div class="sub-box" id="bebidas_porque_box">
+            <label class="field-label">¿Por qué de su respuesta?</label>
+            <input type="text" id="bebidas_porque" placeholder="Frías, preparación, presentación, variedad..." />
+          </div>
         </div>
 
         <!-- 4. Servicio -->
@@ -433,8 +465,10 @@
             <button type="button" class="opt-btn" data-value="Regular">Regular</button>
             <button type="button" class="opt-btn" data-value="Malo">Malo</button>
           </div>
-          <label class="field-label">¿Por qué de su respuesta?</label>
-          <input type="text" id="servicio_porque" placeholder="Atención del mesero, rapidez, amabilidad..." />
+          <div class="sub-box" id="servicio_porque_box">
+            <label class="field-label">¿Por qué de su respuesta?</label>
+            <input type="text" id="servicio_porque" placeholder="Atención del mesero, rapidez, amabilidad..." />
+          </div>
         </div>
 
         <!-- 5. Promo o cambio (Abierta) -->
@@ -452,7 +486,7 @@
             <span class="q-num">6.</span> ¿Recomendaría Central Wings?
             <span class="req">Obligatoria</span>
           </div>
-          <div class="options-grid grid-4" data-single="recomienda">
+          <div class="options-grid grid-4" data-single="recomienda" style="margin-bottom: 10px;">
             <button type="button" class="opt-btn" data-value="Definitivamente sí">Definitivamente sí</button>
             <button type="button" class="opt-btn" data-value="Probablemente sí">Probablemente sí</button>
             <button type="button" class="opt-btn" data-value="Tal vez">Tal vez</button>
@@ -577,12 +611,18 @@
     const state = {
       entero: "",
       visitas: "",
+      redes_detalle: "",
       alimentos: "",
       bebidas: "",
       servicio: "",
       recomienda: "",
       edades_acompanantes: []
     };
+
+    function clearGroup(groupName) {
+      state[groupName] = "";
+      document.querySelectorAll(`[data-single="${groupName}"] .opt-btn`).forEach(b => b.classList.remove("selected"));
+    }
 
     // Botones de selección única
     document.querySelectorAll("[data-single]").forEach(group => {
@@ -594,35 +634,49 @@
           state[key] = btn.dataset.value;
           group.closest(".card").classList.remove("error");
 
+          // Lógica Pregunta 1
           if (key === "entero") {
             const visitasBox = document.getElementById("visitasBox");
+            const redesBox = document.getElementById("redesBox");
             const detalleBox = document.getElementById("enteroDetalleBox");
-            const detalleLabel = document.getElementById("enteroDetalleLabel");
+
+            visitasBox.classList.remove("visible");
+            redesBox.classList.remove("visible");
+            detalleBox.classList.remove("visible");
 
             if (state.entero === "Ya nos había visitado") {
               visitasBox.classList.add("visible");
-              detalleBox.classList.remove("visible");
+              clearGroup("redes_detalle");
               document.getElementById("entero_detalle").value = "";
-            } else if (state.entero === "Redes Sociales" || state.entero === "Otra") {
-              visitasBox.classList.remove("visible");
-              clearVisitas();
+            } else if (state.entero === "Redes Sociales/Radio") {
+              redesBox.classList.add("visible");
+              clearGroup("visitas");
+              document.getElementById("entero_detalle").value = "";
+            } else if (state.entero === "Otra") {
               detalleBox.classList.add("visible");
-              detalleLabel.textContent = state.entero === "Redes Sociales" ? "¿En qué red social?" : "¿Cuál?";
+              clearGroup("visitas");
+              clearGroup("redes_detalle");
             } else {
-              visitasBox.classList.remove("visible");
-              detalleBox.classList.remove("visible");
-              clearVisitas();
+              clearGroup("visitas");
+              clearGroup("redes_detalle");
               document.getElementById("entero_detalle").value = "";
+            }
+          }
+
+          // Lógica Preguntas 2, 3 y 4: ocultar "¿Por qué?" si eligen Excelente
+          if (["alimentos", "bebidas", "servicio"].includes(key)) {
+            const box = document.getElementById(`${key}_porque_box`);
+            const input = document.getElementById(`${key}_porque`);
+            if (state[key] === "Excelente") {
+              box.classList.remove("visible");
+              input.value = "";
+            } else {
+              box.classList.add("visible");
             }
           }
         });
       });
     });
-
-    function clearVisitas() {
-      state.visitas = "";
-      document.querySelectorAll('[data-single="visitas"] .opt-btn').forEach(b => b.classList.remove("selected"));
-    }
 
     // Botones de selección múltiple (edades)
     document.querySelectorAll("[data-multi]").forEach(group => {
@@ -652,13 +706,23 @@
 
     function validateStep1() {
       let valid = true;
-      const q1Ok = !!state.entero && (state.entero !== "Ya nos había visitado" || !!state.visitas);
+
+      let q1Ok = !!state.entero;
+      if (state.entero === "Ya nos había visitado") q1Ok = !!state.visitas;
+      if (state.entero === "Redes Sociales/Radio") q1Ok = !!state.redes_detalle;
+      if (state.entero === "Otra") q1Ok = document.getElementById("entero_detalle").value.trim() !== "";
+
+      const ratingOk = (key) => {
+        if (!state[key]) return false;
+        if (state[key] === "Excelente") return true;
+        return document.getElementById(`${key}_porque`).value.trim() !== "";
+      };
 
       const checks = [
         { q: "q1", ok: q1Ok },
-        { q: "q2", ok: !!state.alimentos && document.getElementById("alimentos_porque").value.trim() !== "" },
-        { q: "q3", ok: !!state.bebidas && document.getElementById("bebidas_porque").value.trim() !== "" },
-        { q: "q4", ok: !!state.servicio && document.getElementById("servicio_porque").value.trim() !== "" },
+        { q: "q2", ok: ratingOk("alimentos") },
+        { q: "q3", ok: ratingOk("bebidas") },
+        { q: "q4", ok: ratingOk("servicio") },
         { q: "q5", ok: document.getElementById("promo_detalle").value.trim() !== "" },
         { q: "q6", ok: !!state.recomienda && document.getElementById("recomienda_porque").value.trim() !== "" }
       ];
@@ -707,11 +771,15 @@
       submitBtn.disabled = true;
       submitBtn.textContent = "Enviando...";
 
+      const detalleEntero = state.entero === "Redes Sociales/Radio"
+        ? state.redes_detalle
+        : document.getElementById("entero_detalle").value.trim();
+
       const payload = {
         fecha_registro: new Date().toISOString(),
         sucursal: currentBranch,
         como_se_entero: state.entero,
-        como_se_entero_detalle: document.getElementById("entero_detalle").value.trim(),
+        como_se_entero_detalle: detalleEntero,
         visitas: state.visitas,
         alimentos: state.alimentos,
         alimentos_porque: document.getElementById("alimentos_porque").value.trim(),
@@ -773,8 +841,7 @@
       document.getElementById("surveyForm").reset();
       Object.keys(state).forEach(k => state[k] = Array.isArray(state[k]) ? [] : "");
       document.querySelectorAll(".opt-btn.selected").forEach(b => b.classList.remove("selected"));
-      document.getElementById("visitasBox").classList.remove("visible");
-      document.getElementById("enteroDetalleBox").classList.remove("visible");
+      document.querySelectorAll(".sub-box").forEach(b => b.classList.remove("visible"));
 
       const submitBtn = document.getElementById("submitBtn");
       submitBtn.disabled = false;
