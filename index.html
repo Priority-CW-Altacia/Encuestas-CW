@@ -3,22 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Encuesta de Satisfacción | CENTR☆L WINGS</title>
+  <title>Marcador Final | CENTR☆L WINGS</title>
   <link rel="icon" type="image/png" href="Icono_EstrellaCW_BCO.png" />
 
   <style>
     :root {
-      --bg: #eef4f0;
-      --surface: #ffffff;
-      --surface-2: #f4f8f5;
-      --border: #d2e0d7;
+      --bg-cream: #f2eee5;
+      --card-ivory: #fcfbf8;
+      --surface-soft: #f6f3eb;
+      --border: #d9d2c3;
       --wimbledon: #00703c;
-      --wimbledon-dark: #00542d;
-      --green-vivid: #00a859;
-      --green-soft: #e4f4eb;
-      --text: #16211b;
-      --muted: #56685e;
-      --danger: #d93838;
+      --wimbledon-dark: #00522b;
+      --green-vivid: #009952;
+      --green-tint: #e6f2eb;
+      --gold: #c69c46;
+      --text: #1b241f;
+      --muted: #5d6962;
+      --danger: #d63b3b;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -26,13 +27,15 @@
     body {
       margin: 0;
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      background: var(--bg);
       color: var(--text);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 16px 16px 36px;
+      padding: 18px 16px 40px;
+      /* Fondo crema con patrón táctico sutil de tablero de entrenador */
+      background-color: var(--bg-cream);
+      background-image: url("data:image/svg+xml,%3Csvg width='260' height='260' viewBox='0 0 260 260' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%2300703c' stroke-opacity='0.065' stroke-width='1.5'%3E%3Crect x='10' y='10' width='240' height='240' rx='8' stroke-dasharray='6 6'/%3E%3Ccircle cx='130' cy='130' r='34'/%3E%3Cline x1='10' y1='130' x2='250' y2='130'/%3E%3Cpath d='M45 65 L61 81 M61 65 L45 81' stroke-width='2'/%3E%3Cpath d='M195 180 L211 196 M211 180 L195 196' stroke-width='2'/%3E%3Ccircle cx='205' cy='72' r='9' stroke-width='2'/%3E%3Ccircle cx='55' cy='190' r='9' stroke-width='2'/%3E%3Cpath d='M65 182 Q 110 140 165 92' stroke-dasharray='4 4'/%3E%3Cpath d='M158 92 L166 91 L164 99'/%3E%3C/g%3E%3C/svg%3E");
     }
 
     .app {
@@ -40,23 +43,29 @@
       max-width: 820px;
     }
 
-    /* Header en Verde Wimbledon para que el logo blanco destaque al 100% */
-    header {
+    /* Encabezado estilo pinza de tabla táctica en Verde Wimbledon */
+    .clipboard-top {
       background: var(--wimbledon);
       color: #ffffff;
+      border-radius: 14px;
+      padding: 16px 20px 18px;
+      margin-bottom: 16px;
+      border-bottom: 4px solid var(--gold);
+      box-shadow: 0 6px 18px rgba(0, 82, 43, 0.2);
+      position: relative;
+    }
+
+    .header-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      padding: 14px 20px;
-      border-radius: 14px;
-      margin-bottom: 16px;
-      box-shadow: 0 4px 14px rgba(0, 112, 60, 0.18);
+      margin-bottom: 12px;
     }
 
     .brand-logo {
-      height: 38px;
-      max-width: 220px;
+      height: 36px;
+      max-width: 210px;
       width: auto;
       display: block;
       object-fit: contain;
@@ -64,25 +73,50 @@
 
     .brand-fallback {
       display: none;
-      font-size: 1.55rem;
+      font-size: 1.5rem;
       font-weight: 900;
       letter-spacing: 2px;
-      line-height: 1;
       color: #ffffff;
       user-select: none;
     }
 
     .branch-badge {
-      background: rgba(255, 255, 255, 0.16);
-      border: 1.5px solid rgba(255, 255, 255, 0.55);
+      background: rgba(255, 255, 255, 0.14);
+      border: 1.5px solid rgba(255, 255, 255, 0.5);
       color: #ffffff;
-      padding: 7px 13px;
+      padding: 6px 12px;
       border-radius: 8px;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 800;
       letter-spacing: 1px;
       cursor: pointer;
       white-space: nowrap;
+    }
+
+    .survey-banner {
+      border-top: 1px dashed rgba(255, 255, 255, 0.3);
+      padding-top: 10px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .survey-title {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #ffffff;
+    }
+
+    .survey-sub {
+      font-size: 0.84rem;
+      color: #e6f2eb;
+      font-weight: 600;
+      letter-spacing: 0.4px;
     }
 
     /* Progress bar */
@@ -90,14 +124,16 @@
     .progress-meta {
       display: flex;
       justify-content: space-between;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: var(--muted);
       margin-bottom: 6px;
-      font-weight: 700;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
     }
     .progress-track {
       height: 8px;
-      background: #dce8e0;
+      background: #e1dacb;
       border-radius: 99px;
       overflow: hidden;
     }
@@ -108,23 +144,25 @@
       transition: width 0.3s ease;
     }
 
-    /* Cards */
+    /* Cards estilo hoja de jugada */
     .card {
-      background: var(--surface);
+      background: var(--card-ivory);
       border: 1.5px solid var(--border);
+      border-left: 5px solid var(--wimbledon);
       border-radius: 12px;
       padding: 16px 18px;
       margin-bottom: 14px;
-      box-shadow: 0 2px 8px rgba(0, 50, 25, 0.04);
+      box-shadow: 0 3px 10px rgba(27, 36, 31, 0.05);
     }
 
     .card.error {
       border-color: var(--danger);
-      box-shadow: 0 0 0 2px rgba(217, 56, 56, 0.12);
+      border-left-color: var(--danger);
+      box-shadow: 0 0 0 2px rgba(214, 59, 59, 0.14);
     }
 
     .q-title {
-      font-size: 1.03rem;
+      font-size: 1.02rem;
       font-weight: 800;
       margin: 0 0 12px;
       display: flex;
@@ -138,18 +176,32 @@
     }
     .req {
       color: var(--wimbledon);
-      background: var(--green-soft);
+      background: var(--green-tint);
+      border: 1px solid rgba(0, 112, 60, 0.2);
       padding: 2px 8px;
       border-radius: 99px;
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       margin-left: auto;
       text-transform: uppercase;
       letter-spacing: 0.5px;
       font-weight: 800;
       white-space: nowrap;
     }
+    .opt-tag {
+      color: var(--muted);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 0.68rem;
+      margin-left: auto;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
 
-    /* Botones compactos y uniformes */
+    /* Botones compactos y del mismo tamaño */
     .options-grid {
       display: grid;
       gap: 8px;
@@ -160,13 +212,13 @@
     .grid-5 { grid-template-columns: repeat(5, 1fr); }
 
     .opt-btn {
-      background: var(--surface-2);
+      background: var(--surface-soft);
       border: 1.5px solid var(--border);
       color: var(--text);
       padding: 8px 6px;
       min-height: 42px;
       border-radius: 8px;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       font-weight: 700;
       line-height: 1.2;
       cursor: pointer;
@@ -179,7 +231,7 @@
 
     .opt-btn:hover {
       border-color: var(--wimbledon);
-      background: var(--green-soft);
+      background: var(--green-tint);
     }
 
     .opt-btn:active {
@@ -195,11 +247,24 @@
 
     /* Inputs */
     .field-label {
-      display: block;
-      font-size: 0.83rem;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.82rem;
       color: var(--muted);
       margin-bottom: 5px;
       font-weight: 700;
+    }
+
+    .req-dot {
+      color: var(--wimbledon);
+      font-weight: 900;
+    }
+
+    .opt-hint {
+      font-weight: 600;
+      font-size: 0.75rem;
+      color: #88928b;
     }
 
     input[type="text"],
@@ -208,7 +273,7 @@
     input[type="date"],
     textarea {
       width: 100%;
-      background: #fbfdfb;
+      background: #ffffff;
       border: 1.5px solid var(--border);
       color: var(--text);
       border-radius: 8px;
@@ -218,9 +283,13 @@
       outline: none;
     }
 
+    input.input-error {
+      border-color: var(--danger);
+      background: #fff8f8;
+    }
+
     input:focus, textarea:focus {
       border-color: var(--wimbledon);
-      background: #ffffff;
       box-shadow: 0 0 0 3px rgba(0, 112, 60, 0.12);
     }
 
@@ -237,7 +306,7 @@
     }
     .sub-box.visible { display: block; }
 
-    /* Optional 2-column grid */
+    /* 2 columnas para tablet */
     .form-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -249,7 +318,8 @@
       .grid-3, .grid-4 { grid-template-columns: repeat(2, 1fr); }
       .grid-5 { grid-template-columns: repeat(3, 1fr); }
       .form-grid { grid-template-columns: 1fr; }
-      .brand-logo { height: 30px; max-width: 170px; }
+      .brand-logo { height: 28px; max-width: 160px; }
+      .survey-title { font-size: 1.08rem; }
     }
 
     /* Action buttons */
@@ -265,9 +335,10 @@
       border-radius: 10px;
       font-size: 1rem;
       font-weight: 800;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.5px;
       cursor: pointer;
       border: 2px solid transparent;
+      text-transform: uppercase;
     }
 
     .btn-primary {
@@ -280,7 +351,7 @@
     .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
 
     .btn-secondary {
-      background: #ffffff;
+      background: var(--card-ivory);
       border-color: var(--border);
       color: var(--text);
       flex: 0.42;
@@ -303,13 +374,15 @@
     .thanks-card {
       text-align: center;
       padding: 46px 24px;
+      border-left: 1.5px solid var(--border);
+      border-top: 5px solid var(--wimbledon);
     }
     .thanks-badge {
       width: 86px;
       height: 86px;
       border-radius: 50%;
       background: var(--wimbledon);
-      border: 4px solid var(--green-vivid);
+      border: 4px solid var(--gold);
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -332,6 +405,8 @@
       margin: 0 0 8px;
       font-size: 1.7rem;
       color: var(--wimbledon);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
     }
     .thanks-card p {
       color: var(--muted);
@@ -342,25 +417,32 @@
 </head>
 <body>
   <div class="app">
-    <header>
-      <div>
-        <img
-          src="CW_BCO_HORIZONTAL.png"
-          alt="CENTR☆L WINGS"
-          class="brand-logo"
-          onerror="this.style.display='none'; document.getElementById('brandFallback').style.display='block';"
-        />
-        <div class="brand-fallback" id="brandFallback">CENTR☆L WINGS</div>
+    <header class="clipboard-top">
+      <div class="header-row">
+        <div>
+          <img
+            src="CW_BCO_HORIZONTAL.png"
+            alt="CENTR☆L WINGS"
+            class="brand-logo"
+            onerror="this.style.display='none'; document.getElementById('brandFallback').style.display='block';"
+          />
+          <div class="brand-fallback" id="brandFallback">CENTR☆L WINGS</div>
+        </div>
+
+        <button type="button" class="branch-badge" id="branchBtn" title="Tocar para cambiar sucursal">
+          SUCURSAL: ALTACIA
+        </button>
       </div>
 
-      <button type="button" class="branch-badge" id="branchBtn" title="Tocar para cambiar sucursal">
-        SUCURSAL: ALTACIA
-      </button>
+      <div class="survey-banner">
+        <h1 class="survey-title">MARCADOR FINAL</h1>
+        <span class="survey-sub">Encuesta de Satisfacción · Tu opinión define la jugada</span>
+      </div>
     </header>
 
     <div class="progress-wrap" id="progressWrap">
       <div class="progress-meta">
-        <span id="stepLabel">Paso 1 de 2 — Tu experiencia (Obligatorio)</span>
+        <span id="stepLabel">1er Tiempo — Califica tu experiencia</span>
         <span id="stepPercent">50%</span>
       </div>
       <div class="progress-track">
@@ -387,7 +469,6 @@
             <button type="button" class="opt-btn" data-value="Otra">Otra</button>
           </div>
 
-          <!-- Sub-pregunta: Si ya nos había visitado -->
           <div class="sub-box" id="visitasBox">
             <label class="field-label">¿Cuántas visitas llevas con nosotros? (incluyendo hoy)</label>
             <div class="options-grid grid-4" data-single="visitas" style="margin-bottom: 0;">
@@ -398,7 +479,6 @@
             </div>
           </div>
 
-          <!-- Sub-pregunta: Redes Sociales / Radio -->
           <div class="sub-box" id="redesBox">
             <label class="field-label">¿Por cuál medio nos viste o escuchaste?</label>
             <div class="options-grid grid-5" data-single="redes_detalle" style="margin-bottom: 0;">
@@ -410,7 +490,6 @@
             </div>
           </div>
 
-          <!-- Sub-pregunta: Otra -->
           <div class="sub-box" id="enteroDetalleBox">
             <label class="field-label">¿Cuál?</label>
             <input type="text" id="entero_detalle" placeholder="Cuéntanos cómo nos conociste..." />
@@ -497,53 +576,57 @@
         </div>
 
         <div class="error-msg" id="errorStep1">
-          Por favor completa las 6 preguntas obligatorias para continuar.
+          Por favor completa las 6 preguntas obligatorias para pasar al 2do Tiempo.
         </div>
 
         <div class="actions">
-          <button type="button" class="btn-primary" id="nextBtn">Continuar →</button>
+          <button type="button" class="btn-primary" id="nextBtn">Siguiente Tiempo →</button>
         </div>
       </section>
 
-      <!-- ==================== PASO 2: OPCIONALES (BD) ==================== -->
+      <!-- ==================== PASO 2: DATOS Y ACOMPAÑANTES ==================== -->
       <section class="step" id="step2">
-        <div class="card">
+        <div class="card" id="datosCard">
           <div class="q-title">
-            Datos opcionales (para promos y beneficios)
+            Tus datos <span class="req">Campos con * obligatorios</span>
           </div>
-          <p style="color: var(--muted); margin: -6px 0 14px; font-size: 0.88rem;">
-            Totalmente opcionales. Si prefieres omitirlos, solo presiona <strong>Enviar Encuesta</strong>.
+          <p style="color: var(--muted); margin: -6px 0 14px; font-size: 0.88rem; font-weight: 600;">
+            Regístrate <strong>para promos, beneficios y hasta sorpresas a domicilio</strong>.
           </p>
 
           <div class="form-grid">
             <div>
-              <label class="field-label">Nombre</label>
+              <label class="field-label">Nombre <span class="req-dot">*</span></label>
               <input type="text" id="nombre" placeholder="Tu nombre" />
             </div>
             <div>
-              <label class="field-label">Fecha de nacimiento</label>
+              <label class="field-label">Fecha de nacimiento <span class="req-dot">*</span></label>
               <input type="date" id="fecha_nacimiento" />
             </div>
             <div>
-              <label class="field-label">Teléfono</label>
+              <label class="field-label">Teléfono <span class="req-dot">*</span></label>
               <input type="tel" id="telefono" placeholder="10 dígitos" />
             </div>
             <div>
-              <label class="field-label">Correo electrónico</label>
+              <label class="field-label">Correo electrónico <span class="opt-hint">(opcional)</span></label>
               <input type="email" id="correo" placeholder="correo@ejemplo.com" />
             </div>
             <div class="full-width">
-              <label class="field-label">Domicilio (Colonia o dirección)</label>
-              <input type="text" id="domicilio" placeholder="Colonia / Zona" />
+              <label class="field-label">Domicilio <span class="opt-hint">(opcional — para sorpresas a domicilio)</span></label>
+              <input type="text" id="domicilio" placeholder="Colonia / Dirección" />
             </div>
           </div>
         </div>
 
-        <!-- Rango de edad acompañantes (del menor al mayor) -->
-        <div class="card">
+        <!-- Rango de edad acompañantes (OBLIGATORIO y excluyente con Vine solo) -->
+        <div class="card" id="edadesCard">
           <div class="q-title">
-            Rango de edad de tus acompañantes (puedes elegir varios)
+            Rango de edad de tus acompañantes
+            <span class="req">Obligatoria</span>
           </div>
+          <p style="color: var(--muted); margin: -6px 0 12px; font-size: 0.84rem;">
+            Selecciona los rangos de quienes te acompañaron hoy (o elige <strong>Vine solo(a)</strong>).
+          </p>
           <div class="options-grid grid-4" data-multi="edades_acompanantes" style="margin-bottom: 0;">
             <button type="button" class="opt-btn" data-value="Menores de 12">Menores de 12</button>
             <button type="button" class="opt-btn" data-value="12 a 17 años">12 a 17 años</button>
@@ -552,7 +635,7 @@
             <button type="button" class="opt-btn" data-value="36 a 45 años">36 a 45 años</button>
             <button type="button" class="opt-btn" data-value="46 a 59 años">46 a 59 años</button>
             <button type="button" class="opt-btn" data-value="60 años o más">60 años o más</button>
-            <button type="button" class="opt-btn" data-value="Vine solo(a)">Vine solo(a)</button>
+            <button type="button" class="opt-btn" data-value="Vine solo(a)" data-solo="true">Vine solo(a)</button>
           </div>
         </div>
 
@@ -560,13 +643,18 @@
         <div class="card">
           <div class="q-title">
             Comentario o sugerencia general
+            <span class="opt-tag">Opcional</span>
           </div>
           <textarea id="comentario_general" placeholder="¿Algo más que nos quieras compartir?"></textarea>
         </div>
 
+        <div class="error-msg" id="errorStep2">
+          Completa Nombre, Fecha de nacimiento, Teléfono y selecciona el rango de edad de acompañantes (o Vine solo).
+        </div>
+
         <div class="actions">
           <button type="button" class="btn-secondary" id="backBtn">← Regresar</button>
-          <button type="submit" class="btn-primary" id="submitBtn">Enviar Encuesta</button>
+          <button type="submit" class="btn-primary" id="submitBtn">Enviar Marcador</button>
         </div>
       </section>
 
@@ -581,9 +669,9 @@
             />
             <span class="fallback-check" id="fallbackCheck">✓</span>
           </div>
-          <h2>¡Gracias por tu opinión!</h2>
-          <p>Tu respuesta nos ayuda a mejorar cada día en CENTR☆L WINGS.</p>
-          <p style="font-size: 0.88rem;">Reiniciando encuesta en <strong id="countdown">4</strong> segundos...</p>
+          <h2>¡Jugada Registrada!</h2>
+          <p>Gracias por compartir tu opinión. Nos ayudas a mejorar cada partido en CENTR☆L WINGS.</p>
+          <p style="font-size: 0.88rem;">Reiniciando tablero en <strong id="countdown">4</strong> segundos...</p>
         </div>
       </section>
     </form>
@@ -593,7 +681,7 @@
     // PEGA AQUÍ LA URL DE TU GOOGLE APPS SCRIPT IMPLEMENTADO
     const SCRIPT_URL = "";
 
-    // Configuración de sucursal persistente por tablet
+    // Sucursal persistente por tablet
     const branches = ["ALTACIA", "CENTROMAX"];
     let currentBranch = localStorage.getItem("cw_branch") || "ALTACIA";
     const branchBtn = document.getElementById("branchBtn");
@@ -624,7 +712,7 @@
       document.querySelectorAll(`[data-single="${groupName}"] .opt-btn`).forEach(b => b.classList.remove("selected"));
     }
 
-    // Botones de selección única
+    // Selección única
     document.querySelectorAll("[data-single]").forEach(group => {
       const key = group.dataset.single;
       group.querySelectorAll(".opt-btn").forEach(btn => {
@@ -663,7 +751,7 @@
             }
           }
 
-          // Lógica Preguntas 2, 3 y 4: ocultar "¿Por qué?" si eligen Excelente
+          // Lógica Preguntas 2, 3 y 4: Excelente no pide "¿Por qué?"
           if (["alimentos", "bebidas", "servicio"].includes(key)) {
             const box = document.getElementById(`${key}_porque_box`);
             const input = document.getElementById(`${key}_porque`);
@@ -678,19 +766,49 @@
       });
     });
 
-    // Botones de selección múltiple (edades)
+    // Selección múltiple con exclusión mutua entre rangos y "Vine solo(a)"
     document.querySelectorAll("[data-multi]").forEach(group => {
       const key = group.dataset.multi;
-      group.querySelectorAll(".opt-btn").forEach(btn => {
+      const buttons = Array.from(group.querySelectorAll(".opt-btn"));
+      const soloBtn = group.querySelector('[data-solo="true"]');
+
+      buttons.forEach(btn => {
         btn.addEventListener("click", () => {
           const val = btn.dataset.value;
-          btn.classList.toggle("selected");
-          if (btn.classList.contains("selected")) {
-            if (!state[key].includes(val)) state[key].push(val);
+          const isSolo = btn.dataset.solo === "true";
+
+          if (isSolo) {
+            const willSelect = !btn.classList.contains("selected");
+            buttons.forEach(b => b.classList.remove("selected"));
+            state[key] = [];
+            if (willSelect) {
+              btn.classList.add("selected");
+              state[key] = [val];
+            }
           } else {
-            state[key] = state[key].filter(item => item !== val);
+            // Si elige un rango, desactiva automáticamente "Vine solo(a)"
+            if (soloBtn && soloBtn.classList.contains("selected")) {
+              soloBtn.classList.remove("selected");
+              state[key] = state[key].filter(item => item !== soloBtn.dataset.value);
+            }
+
+            btn.classList.toggle("selected");
+            if (btn.classList.contains("selected")) {
+              if (!state[key].includes(val)) state[key].push(val);
+            } else {
+              state[key] = state[key].filter(item => item !== val);
+            }
           }
+
+          document.getElementById("edadesCard").classList.remove("error");
         });
+      });
+    });
+
+    // Quitar borde rojo al escribir en campos obligatorios del paso 2
+    ["nombre", "fecha_nacimiento", "telefono"].forEach(id => {
+      document.getElementById(id).addEventListener("input", (e) => {
+        e.target.classList.remove("input-error");
       });
     });
 
@@ -703,6 +821,7 @@
     const stepLabel = document.getElementById("stepLabel");
     const stepPercent = document.getElementById("stepPercent");
     const errorStep1 = document.getElementById("errorStep1");
+    const errorStep2 = document.getElementById("errorStep2");
 
     function validateStep1() {
       let valid = true;
@@ -741,16 +860,44 @@
       return valid;
     }
 
+    function validateStep2() {
+      let valid = true;
+      const reqIds = ["nombre", "fecha_nacimiento", "telefono"];
+      let datosOk = true;
+
+      reqIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (el.value.trim() === "") {
+          el.classList.add("input-error");
+          datosOk = false;
+          valid = false;
+        } else {
+          el.classList.remove("input-error");
+        }
+      });
+
+      const datosCard = document.getElementById("datosCard");
+      datosCard.classList.toggle("error", !datosOk);
+
+      const edadesCard = document.getElementById("edadesCard");
+      const edadesOk = state.edades_acompanantes.length > 0;
+      edadesCard.classList.toggle("error", !edadesOk);
+      if (!edadesOk) valid = false;
+
+      errorStep2.style.display = valid ? "none" : "block";
+      return valid;
+    }
+
     document.getElementById("nextBtn").addEventListener("click", () => {
       if (!validateStep1()) {
-        const firstErr = document.querySelector(".card.error");
+        const firstErr = document.querySelector("#step1 .card.error");
         if (firstErr) firstErr.scrollIntoView({ behavior: "smooth", block: "center" });
         return;
       }
       step1.classList.remove("active");
       step2.classList.add("active");
       progressFill.style.width = "100%";
-      stepLabel.textContent = "Paso 2 de 2 — Datos opcionales y comentario";
+      stepLabel.textContent = "2do Tiempo — Tus datos y acompañantes";
       stepPercent.textContent = "100%";
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
@@ -759,7 +906,7 @@
       step2.classList.remove("active");
       step1.classList.add("active");
       progressFill.style.width = "50%";
-      stepLabel.textContent = "Paso 1 de 2 — Tu experiencia (Obligatorio)";
+      stepLabel.textContent = "1er Tiempo — Califica tu experiencia";
       stepPercent.textContent = "50%";
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
@@ -767,6 +914,12 @@
     // Envío del formulario
     document.getElementById("surveyForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (!validateStep2()) {
+        const firstErr = document.querySelector("#step2 .card.error");
+        if (firstErr) firstErr.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+
       const submitBtn = document.getElementById("submitBtn");
       submitBtn.disabled = true;
       submitBtn.textContent = "Enviando...";
@@ -814,7 +967,7 @@
       } catch (err) {
         alert("Hubo un problema de conexión. Intenta de nuevo.");
         submitBtn.disabled = false;
-        submitBtn.textContent = "Enviar Encuesta";
+        submitBtn.textContent = "Enviar Marcador";
       }
     });
 
@@ -842,15 +995,19 @@
       Object.keys(state).forEach(k => state[k] = Array.isArray(state[k]) ? [] : "");
       document.querySelectorAll(".opt-btn.selected").forEach(b => b.classList.remove("selected"));
       document.querySelectorAll(".sub-box").forEach(b => b.classList.remove("visible"));
+      document.querySelectorAll(".card.error").forEach(c => c.classList.remove("error"));
+      document.querySelectorAll(".input-error").forEach(i => i.classList.remove("input-error"));
+      errorStep1.style.display = "none";
+      errorStep2.style.display = "none";
 
       const submitBtn = document.getElementById("submitBtn");
       submitBtn.disabled = false;
-      submitBtn.textContent = "Enviar Encuesta";
+      submitBtn.textContent = "Enviar Marcador";
 
       stepThanks.classList.remove("active");
       progressWrap.style.display = "block";
       progressFill.style.width = "50%";
-      stepLabel.textContent = "Paso 1 de 2 — Tu experiencia (Obligatorio)";
+      stepLabel.textContent = "1er Tiempo — Califica tu experiencia";
       stepPercent.textContent = "50%";
       step1.classList.add("active");
     }
