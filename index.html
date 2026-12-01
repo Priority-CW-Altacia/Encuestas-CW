@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Encuesta de Satisfacción | CENTR☆L WINGS</title>
+
+  <!-- 👇 VERIFICA EL NOMBRE EXACTO DE TU ICONO EN GITHUB -->
+  <link rel="icon" type="image/png" href="Icono_EstrellaCW_BCO.png" />
+
+  <style>
+    :root {
+      --bg: #0d0f11;
+      --surface: #15181c;
+      --surface-2: #1c2026;
+      --border: #2b313a;
+      --green: #00703c;
+      --green-bright: #009952;
+      --text: #f3f5f7;
+      --muted: #9aa4b2;
+      --danger: #d94b4b;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 18px 40px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 860px;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .brand-logo {
+      height: 44px;
+      max-width: 240px;
+      width: auto;
+      display: block;
+      object-fit: contain;
+    }
+
+    .brand-fallback {
+      display: none;
+      font-size: 1.7rem;
+      font-weight: 900;
+      letter-spacing: 2px;
+      line-height: 1;
+      user-select: none;
+    }
+    .brand-fallback .green { color: var(--green-bright); }
+    .brand-fallback .white { color: #ffffff; }
+
+    .branch-badge {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* Progress bar */
+    .progress-wrap {
+      margin-bottom: 22px;
+    }
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+    .progress-track {
+      height: 8px;
+      background: var(--surface-2);
+      border-radius: 99px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .progress-fill {
+      height: 100%;
+      width: 50%;
+      background: var(--green-bright);
+      transition: width 0.35s ease;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .card.error {
+      border-color: var(--danger);
+    }
+
+    .q-title {
+      font-size: 1.12rem;
+      font-weight: 700;
+      margin: 0 0 14px;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .q-num {
+      color: var(--green-bright);
+      font-weight: 800;
+    }
+    .req {
+      color: var(--green-bright);
+      font-size: 0.8rem;
+      margin-left: auto;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* Choice buttons */
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .opt-btn {
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      color: var(--text);
+      padding: 14px 12px;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .opt-btn.selected {
+      background: var(--green);
+      border-color: var(--green-bright);
+      color: #ffffff;
+    }
+
+    /* Inputs */
+    .field-label {
+      display: block;
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    input[type="text"],
+    input[type="tel"],
+    input[type="email"],
+    input[type="date"],
+    textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 13px 14px;
+      font-size: 1rem;
+      font-family: inherit;
+      outline: none;
+    }
+
+    input:focus, textarea:focus {
+      border-color: var(--green-bright);
+    }
+
+    textarea {
+      min-height: 92px;
+      resize: vertical;
+    }
+
+    .sub-box {
+      margin-top: 10px;
+      display: none;
+    }
+    .sub-box.visible { display: block; }
+
+    /* Optional 2-column grid for 10" tablet */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+    .full-width { grid-column: 1 / -1; }
+
+    @media (max-width: 640px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .brand-logo { height: 34px; max-width: 180px; }
+    }
+
+    /* Action buttons */
+    .actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 22px;
+    }
+
+    .btn-primary, .btn-secondary {
+      flex: 1;
+      padding: 16px 20px;
+      border-radius: 12px;
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      border: 2px solid transparent;
+    }
+
+    .btn-primary {
+      background: var(--green);
+      border-color: var(--green-bright);
+      color: #ffffff;
+    }
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      border-color: var(--border);
+      color: var(--text);
+      flex: 0.45;
+    }
+
+    .error-msg {
+      color: #ff7b7b;
+      font-size: 0.92rem;
+      font-weight: 600;
+      margin-top: 10px;
+      display: none;
+      text-align: center;
+    }
+
+    /* Steps visibility */
+    .step { display: none; }
+    .step.active { display: block; }
+
+    /* Thank you screen */
+    .thanks-card {
+      text-align: center;
+      padding: 50px 24px;
+    }
+    .thanks-badge {
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      background: var(--green);
+      border: 3px solid var(--green-bright);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 18px;
+      padding: 16px;
+    }
+    .thanks-badge img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .thanks-badge .fallback-check {
+      display: none;
+      font-size: 2.4rem;
+      color: #ffffff;
+      line-height: 1;
+    }
+    .thanks-card h2 {
+      margin: 0 0 10px;
+      font-size: 1.8rem;
+    }
+    .thanks-card p {
+      color: var(--muted);
+      font-size: 1.05rem;
+      margin: 0 0 24px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <!-- 👇 VERIFICA EL NOMBRE EXACTO DE TU LOGO HORIZONTAL -->
+        <img
+          src="CW_BCO_HORIZONTAL.png"
+          alt="CENTR☆L WINGS"
+          class="brand-logo"
+          onerror="this.style.display='none'; document.getElementById('brandFallback').style.display='block';"
+        />
+        <div class="brand-fallback" id="brandFallback">
+          <span class="green">CENTR☆L</span> <span class="white">WINGS</span>
+        </div>
+      </div>
+
+      <button type="button" class="branch-badge" id="branchBtn" title="Tocar para cambiar sucursal">
+        SUCURSAL: ALTACIA
+      </button>
+    </header>
+
+    <div class="progress-wrap" id="progressWrap">
+      <div class="progress-meta">
+        <span id="stepLabel">Paso 1 de 2 — Tu experiencia (Obligatorio)</span>
+        <span id="stepPercent">50%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+
+    <form id="surveyForm" novalidate>
+      <!-- ==================== PASO 1: OBLIGATORIAS ==================== -->
+      <section class="step active" id="step1">
+
+        <!-- 1. Cómo se enteró -->
+        <div class="card" data-question="q1">
+          <div class="q-title">
+            <span class="q-num">1.</span> ¿Cómo se enteró de Central Wings?
+            <span class="req">Obligatoria</span>
+          </div>
+          <div class="options-grid" data-single="entero">
+            <button type="button" class="opt-btn" data-value="Redes Sociales">Redes Sociales</button>
+            <button type="button" class="opt-btn" data-value="Recomendación familiar o amigo">Recomendación de familiar o amigo</button>
+            <button type="button" class="opt-btn" data-value="Desde la otra sucursal">Desde la otra sucursal</button>
+            <button type="button" class="opt-btn" data-value="Pasando por la plaza">Pasando por la plaza</button>
+            <button type="button" class="opt-btn" data-value="Otra">Otra</button>
+          </div>
+          <div class="sub-box" id="enteroDetalleBox">
+            <label class="field-label" id="enteroDetalleLabel">¿Cuál?</label>
+            <input type="text" id="entero_detalle" placeholder="Ej. TikTok, Instagram, Facebook..." />
+          </div>
+        </div>
+
+        <!-- 2. Alimentos -->
+        <div class="card" data-question="q2">
+          <div class="q-title">
+            <span class="q-num">2.</span> ¿Cómo calificaría sus alimentos?
+            <span class="req">Obligatoria</span>
+          </div>
+          <div class="options-grid" data-single="alimentos">
+            <button type="button" class="opt-btn" data-value="Excelente">Excelente</button>
+            <button type="button" class="opt-btn" data-value="Bueno">Bueno</button>
+            <button type="button" class="opt-btn" data-value="Regular">Regular</button>
+            <button type="button" class="opt-btn" data-value="Malo">Malo</button>
+          </div>
+          <label class="field-label">¿Por qué de su respuesta?</label>
+          <input type="text" id="alimentos_porque" placeholder="Sabor, temperatura, porción, salsas..." />
+        </div>
+
+        <!-- 3. Bebidas -->
+        <div class="card" data-question="q3">
+          <div class="q-title">
+            <span class="q-num">3.</span> ¿Cómo calificaría las bebidas?
+            <span class="req">Obligatoria</span>
+          </div>
+          <div class="options-grid" data-single="bebidas">
+            <button type="button" class="opt-btn" data-value="Excelente">Excelente</button>
+            <button type="button" class="opt-btn" data-value="Bueno">Bueno</button>
+            <button type="button" class="opt-btn" data-value="Regular">Regular</button>
+            <button type="button" class="opt-btn" data-value="Malo">Malo</button>
+          </div>
+          <label class="field-label">¿Por qué de su respuesta?</label>
+          <input type="text" id="bebidas_porque" placeholder="Frías, preparación, presentación, variedad..." />
+        </div>
+
+        <!-- 4. Servicio -->
+        <div class="card" data-question="q4">
+          <div class="q-title">
+            <span class="q-num">4.</span> ¿Cómo calificaría el servicio?
+            <span class="req">Obligatoria</span>
+          </div>
+          <div class="options-grid" data-single="servicio">
+            <button type="button" class="opt-btn" data-value="Excelente">Excelente</button>
+            <button type="button" class="opt-btn" data-value="Bueno">Bueno</button>
+            <button type="button" class="opt-btn" data-value="Regular">Regular</button>
+            <button type="button" class="opt-btn" data-value="Malo">Malo</button>
+          </div>
+          <label class="field-label">¿Por qué de su respuesta?</label>
+          <input type="text" id="servicio_porque" placeholder="Atención del mesero, rapidez, amabilidad..." />
+        </div>
+
+        <!-- 5. Promo o cambio -->
+        <div class="card" data-question="q5">
+          <div class="q-title">
+            <span class="q-num">5.</span> ¿Qué promo te gustaría en tu próxima visita o qué cambiarías?
+            <span class="req">Obligatoria</span>
+          </div>
+          <div class="options-grid" data-single="promo_tipo">
+            <button type="button" class="opt-btn" data-value="2x1 en Alitas / Boneless">2x1 en Alitas / Boneless</button>
+            <button type="button" class="opt-btn" data-value="Promo en Bebidas">Promo en Bebidas</button>
+            <button type="button" class="opt-btn" data-value="Combos Grupales">Combos Grupales</button>
+            <button type="button" class="opt-btn" data-value="Cambio en algún producto">Cambio en algún producto</button>
+            <button type="button" class="opt-btn" data-value="Todo bien / Otra idea">Todo bien / Otra idea</button>
+          </div>
+          <label class="field-label">Cuéntanos tu idea, promo o cambio:</label>
+          <input type="text" id="promo_detalle" placeholder="Escribe qué promo o mejora te gustaría ver..." />
+        </div>
+
+        <!-- 6. Recomendaría -->
+        <div class="card" data-question="q6">
+          <div class="q-title">
+            <span class="q-num">6.</span> ¿Recomendaría Central Wings?
+            <span class="req">Obligatoria</span>
+          </div>
+          <div class="options-grid" data-single="recomienda">
+            <button type="button" class="opt-btn" data-value="Definitivamente sí">Definitivamente sí</button>
+            <button type="button" class="opt-btn" data-value="Probablemente sí">Probablemente sí</button>
+            <button type="button" class="opt-btn" data-value="Tal vez">Tal vez</button>
+            <button type="button" class="opt-btn" data-value="No">No</button>
+          </div>
+          <label class="field-label">¿Por qué de su respuesta?</label>
+          <input type="text" id="recomienda_porque" placeholder="¿Qué fue lo que más te gustó o faltó?" />
+        </div>
+
+        <div class="error-msg" id="errorStep1">
+          Por favor responde las 6 preguntas obligatorias (opción y motivo) para continuar.
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn-primary" id="nextBtn">Continuar →</button>
+        </div>
+      </section>
+
+      <!-- ==================== PASO 2: OPCIONALES (BD) ==================== -->
+      <section class="step" id="step2">
+        <div class="card">
+          <div class="q-title">
+            Datos opcionales (para promos y beneficios)
+          </div>
+          <p style="color: var(--muted); margin: -6px 0 18px; font-size: 0.94rem;">
+            Estos campos son totalmente opcionales. Si prefieres omitirlos, solo presiona <strong>Enviar Encuesta</strong>.
+          </p>
+
+          <div class="form-grid">
+            <div>
+              <label class="field-label">Nombre</label>
+              <input type="text" id="nombre" placeholder="Tu nombre" />
+            </div>
+            <div>
+              <label class="field-label">Fecha de nacimiento</label>
+              <input type="date" id="fecha_nacimiento" />
+            </div>
+            <div>
+              <label class="field-label">Teléfono</label>
+              <input type="tel" id="telefono" placeholder="10 dígitos" />
+            </div>
+            <div>
+              <label class="field-label">Correo electrónico</label>
+              <input type="email" id="correo" placeholder="correo@ejemplo.com" />
+            </div>
+            <div class="full-width">
+              <label class="field-label">Domicilio (Colonia o dirección)</label>
+              <input type="text" id="domicilio" placeholder="Colonia / Zona" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Rango de edad acompañantes (del menor al mayor) -->
+        <div class="card">
+          <div class="q-title">
+            Rango de edad de tus acompañantes (puedes elegir varios)
+          </div>
+          <div class="options-grid" data-multi="edades_acompanantes">
+            <button type="button" class="opt-btn" data-value="Menores de 12 años">Menores de 12 años</button>
+            <button type="button" class="opt-btn" data-value="12 a 17 años">12 a 17 años</button>
+            <button type="button" class="opt-btn" data-value="18 a 25 años">18 a 25 años</button>
+            <button type="button" class="opt-btn" data-value="26 a 35 años">26 a 35 años</button>
+            <button type="button" class="opt-btn" data-value="36 a 45 años">36 a 45 años</button>
+            <button type="button" class="opt-btn" data-value="46 a 59 años">46 a 59 años</button>
+            <button type="button" class="opt-btn" data-value="60 años o más">60 años o más</button>
+            <button type="button" class="opt-btn" data-value="Vine solo(a)">Vine solo(a)</button>
+          </div>
+        </div>
+
+        <!-- Comentario general -->
+        <div class="card">
+          <div class="q-title">
+            Comentario o sugerencia general
+          </div>
+          <textarea id="comentario_general" placeholder="¿Algo más que nos quieras compartir?"></textarea>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn-secondary" id="backBtn">← Regresar</button>
+          <button type="submit" class="btn-primary" id="submitBtn">Enviar Encuesta</button>
+        </div>
+      </section>
+
+      <!-- ==================== PANTALLA GRACIAS ==================== -->
+      <section class="step" id="stepThanks">
+        <div class="card thanks-card">
+          <div class="thanks-badge">
+            <!-- 👇 VERIFICA EL NOMBRE EXACTO DE TU ICONO EN GITHUB -->
+            <img
+              src="Icono_EstrellaCW_BCO.png"
+              alt="Central Wings"
+              onerror="this.style.display='none'; document.getElementById('fallbackCheck').style.display='block';"
+            />
+            <span class="fallback-check" id="fallbackCheck">✓</span>
+          </div>
+          <h2>¡Gracias por tu opinión!</h2>
+          <p>Tu respuesta nos ayuda a mejorar cada día en CENTR☆L WINGS.</p>
+          <p style="font-size: 0.9rem;">Reiniciando encuesta en <strong id="countdown">4</strong> segundos...</p>
+        </div>
+      </section>
+    </form>
+  </div>
+
+  <script>
+    // PEGA AQUÍ LA URL DE TU GOOGLE APPS SCRIPT IMPLEMENTADO
+    const SCRIPT_URL = "";
+
+    // Configuración de sucursal persistente por tablet
+    const branches = ["ALTACIA", "CENTROMAX"];
+    let currentBranch = localStorage.getItem("cw_branch") || "ALTACIA";
+    const branchBtn = document.getElementById("branchBtn");
+    const updateBranchUI = () => branchBtn.textContent = `SUCURSAL: ${currentBranch}`;
+    updateBranchUI();
+
+    branchBtn.addEventListener("click", () => {
+      const nextIdx = (branches.indexOf(currentBranch) + 1) % branches.length;
+      currentBranch = branches[nextIdx];
+      localStorage.setItem("cw_branch", currentBranch);
+      updateBranchUI();
+    });
+
+    // Estado de respuestas
+    const state = {
+      entero: "",
+      alimentos: "",
+      bebidas: "",
+      servicio: "",
+      promo_tipo: "",
+      recomienda: "",
+      edades_acompanantes: []
+    };
+
+    // Botones de selección única
+    document.querySelectorAll("[data-single]").forEach(group => {
+      const key = group.dataset.single;
+      group.querySelectorAll(".opt-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          group.querySelectorAll(".opt-btn").forEach(b => b.classList.remove("selected"));
+          btn.classList.add("selected");
+          state[key] = btn.dataset.value;
+          group.closest(".card").classList.remove("error");
+
+          if (key === "entero") {
+            const box = document.getElementById("enteroDetalleBox");
+            const label = document.getElementById("enteroDetalleLabel");
+            if (state.entero === "Redes Sociales" || state.entero === "Otra") {
+              box.classList.add("visible");
+              label.textContent = state.entero === "Redes Sociales" ? "¿En qué red social?" : "¿Cuál?";
+            } else {
+              box.classList.remove("visible");
+              document.getElementById("entero_detalle").value = "";
+            }
+          }
+        });
+      });
+    });
+
+    // Botones de selección múltiple (edades)
+    document.querySelectorAll("[data-multi]").forEach(group => {
+      const key = group.dataset.multi;
+      group.querySelectorAll(".opt-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const val = btn.dataset.value;
+          btn.classList.toggle("selected");
+          if (btn.classList.contains("selected")) {
+            if (!state[key].includes(val)) state[key].push(val);
+          } else {
+            state[key] = state[key].filter(item => item !== val);
+          }
+        });
+      });
+    });
+
+    // Navegación entre pasos
+    const step1 = document.getElementById("step1");
+    const step2 = document.getElementById("step2");
+    const stepThanks = document.getElementById("stepThanks");
+    const progressWrap = document.getElementById("progressWrap");
+    const progressFill = document.getElementById("progressFill");
+    const stepLabel = document.getElementById("stepLabel");
+    const stepPercent = document.getElementById("stepPercent");
+    const errorStep1 = document.getElementById("errorStep1");
+
+    function validateStep1() {
+      let valid = true;
+      const checks = [
+        { q: "q1", ok: !!state.entero },
+        { q: "q2", ok: !!state.alimentos && document.getElementById("alimentos_porque").value.trim() !== "" },
+        { q: "q3", ok: !!state.bebidas && document.getElementById("bebidas_porque").value.trim() !== "" },
+        { q: "q4", ok: !!state.servicio && document.getElementById("servicio_porque").value.trim() !== "" },
+        { q: "q5", ok: !!state.promo_tipo && document.getElementById("promo_detalle").value.trim() !== "" },
+        { q: "q6", ok: !!state.recomienda && document.getElementById("recomienda_porque").value.trim() !== "" }
+      ];
+
+      checks.forEach(c => {
+        const card = document.querySelector(`[data-question="${c.q}"]`);
+        if (!c.ok) {
+          card.classList.add("error");
+          valid = false;
+        } else {
+          card.classList.remove("error");
+        }
+      });
+
+      errorStep1.style.display = valid ? "none" : "block";
+      return valid;
+    }
+
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      if (!validateStep1()) {
+        const firstErr = document.querySelector(".card.error");
+        if (firstErr) firstErr.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+      step1.classList.remove("active");
+      step2.classList.add("active");
+      progressFill.style.width = "100%";
+      stepLabel.textContent = "Paso 2 de 2 — Datos opcionales y comentario";
+      stepPercent.textContent = "100%";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    document.getElementById("backBtn").addEventListener("click", () => {
+      step2.classList.remove("active");
+      step1.classList.add("active");
+      progressFill.style.width = "50%";
+      stepLabel.textContent = "Paso 1 de 2 — Tu experiencia (Obligatorio)";
+      stepPercent.textContent = "50%";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    // Envío del formulario
+    document.getElementById("surveyForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const submitBtn = document.getElementById("submitBtn");
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Enviando...";
+
+      const payload = {
+        fecha_registro: new Date().toISOString(),
+        sucursal: currentBranch,
+        como_se_entero: state.entero,
+        como_se_entero_detalle: document.getElementById("entero_detalle").value.trim(),
+        alimentos: state.alimentos,
+        alimentos_porque: document.getElementById("alimentos_porque").value.trim(),
+        bebidas: state.bebidas,
+        bebidas_porque: document.getElementById("bebidas_porque").value.trim(),
+        servicio: state.servicio,
+        servicio_porque: document.getElementById("servicio_porque").value.trim(),
+        promo_tipo: state.promo_tipo,
+        promo_detalle: document.getElementById("promo_detalle").value.trim(),
+        recomienda: state.recomienda,
+        recomienda_porque: document.getElementById("recomienda_porque").value.trim(),
+        nombre: document.getElementById("nombre").value.trim(),
+        fecha_nacimiento: document.getElementById("fecha_nacimiento").value,
+        domicilio: document.getElementById("domicilio").value.trim(),
+        telefono: document.getElementById("telefono").value.trim(),
+        correo: document.getElementById("correo").value.trim(),
+        edades_acompanantes: state.edades_acompanantes.join(", "),
+        comentario_general: document.getElementById("comentario_general").value.trim()
+      };
+
+      try {
+        if (SCRIPT_URL) {
+          await fetch(SCRIPT_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+        } else {
+          console.log("Modo demo (sin SCRIPT_URL). Datos listos:", payload);
+        }
+        showThanksAndReset();
+      } catch (err) {
+        alert("Hubo un problema de conexión. Intenta de nuevo.");
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Enviar Encuesta";
+      }
+    });
+
+    function showThanksAndReset() {
+      step2.classList.remove("active");
+      progressWrap.style.display = "none";
+      stepThanks.classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+
+      let sec = 4;
+      const cd = document.getElementById("countdown");
+      cd.textContent = sec;
+      const timer = setInterval(() => {
+        sec--;
+        cd.textContent = sec;
+        if (sec <= 0) {
+          clearInterval(timer);
+          resetAll();
+        }
+      }, 1000);
+    }
+
+    function resetAll() {
+      document.getElementById("surveyForm").reset();
+      Object.keys(state).forEach(k => state[k] = Array.isArray(state[k]) ? [] : "");
+      document.querySelectorAll(".opt-btn.selected").forEach(b => b.classList.remove("selected"));
+      document.getElementById("enteroDetalleBox").classList.remove("visible");
+
+      const submitBtn = document.getElementById("submitBtn");
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Enviar Encuesta";
+
+      stepThanks.classList.remove("active");
+      progressWrap.style.display = "block";
+      progressFill.style.width = "50%";
+      stepLabel.textContent = "Paso 1 de 2 — Tu experiencia (Obligatorio)";
+      stepPercent.textContent = "50%";
+      step1.classList.add("active");
+    }
+  </script>
+</body>
+</html>
