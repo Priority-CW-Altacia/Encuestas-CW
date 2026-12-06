@@ -3,25 +3,26 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tablero Ejecutivo | CENTR☆L WINGS</title>
+  <title>Centro de Mando | CENTR☆L WINGS</title>
   <link rel="icon" type="image/png" href="Icono_EstrellaCW_BCO.png" />
   <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
 
   <style>
     :root {
-      --bg-cream: #f2eee5;
-      --card-ivory: #fcfbf8;
-      --surface-soft: #f6f3eb;
-      --border: #d9d2c3;
+      --bg-dark: #0a0d10;
+      --surface: #12171d;
+      --surface-2: #181f27;
+      --border: #232d38;
+      --border-light: #2e3b49;
       --wimbledon: #00703c;
-      --wimbledon-dark: #00522b;
-      --green-vivid: #00a859;
-      --green-tint: #e6f2eb;
-      --gold: #c69c46;
-      --amber: #e09f1f;
-      --danger: #d63b3b;
-      --text: #1b241f;
-      --muted: #5d6962;
+      --green-vivid: #00c86b;
+      --green-soft: rgba(0, 200, 107, 0.14);
+      --gold: #d4af37;
+      --gold-soft: rgba(212, 175, 55, 0.14);
+      --amber: #f59e0b;
+      --danger: #ef4444;
+      --text: #f1f5f9;
+      --muted: #8b9bb0;
     }
 
     * { box-sizing: border-box; }
@@ -30,17 +31,22 @@
       margin: 0;
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
       color: var(--text);
-      background-color: var(--bg-cream);
-      background-image: url("data:image/svg+xml,%3Csvg width='260' height='260' viewBox='0 0 260 260' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%2300703c' stroke-opacity='0.055' stroke-width='1.5'%3E%3Crect x='10' y='10' width='240' height='240' rx='8' stroke-dasharray='6 6'/%3E%3Ccircle cx='130' cy='130' r='34'/%3E%3Cline x1='10' y1='130' x2='250' y2='130'/%3E%3C/g%3E%3C/svg%3E");
+      background-color: var(--bg-dark);
+      background-image:
+        radial-gradient(circle at 15% 0%, rgba(0, 112, 60, 0.18), transparent 45%),
+        radial-gradient(circle at 85% 0%, rgba(212, 175, 55, 0.08), transparent 40%),
+        linear-gradient(rgba(255, 255, 255, 0.015) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
       min-height: 100vh;
     }
 
-    /* PIN */
+    /* ================= PIN OVERLAY ================= */
     .pin-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(16, 26, 20, 0.92);
-      backdrop-filter: blur(6px);
+      background: rgba(6, 9, 12, 0.94);
+      backdrop-filter: blur(8px);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -50,186 +56,536 @@
     .pin-overlay.hidden { display: none; }
 
     .pin-box {
-      background: var(--card-ivory);
-      border: 2px solid var(--gold);
+      background: var(--surface);
+      border: 1.5px solid var(--border-light);
+      border-top: 3px solid var(--gold);
       border-radius: 16px;
-      padding: 30px 26px;
+      padding: 32px 26px;
       width: 100%;
       max-width: 360px;
       text-align: center;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
     }
     .pin-logo-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 18px;
+      padding: 10px 16px;
       background: var(--wimbledon);
-      padding: 12px 18px;
       border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.15);
+    }
+    .pin-logo-wrap img { height: 28px; display: block; }
+    .pin-box h2 {
+      margin: 0 0 6px;
+      font-size: 1.15rem;
+      color: var(--text);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+    }
+    .pin-box p {
+      margin: 0 0 20px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .pin-input {
+      width: 100%;
+      padding: 12px;
+      font-size: 1.5rem;
+      letter-spacing: 10px;
+      text-align: center;
+      background: var(--bg-dark);
+      color: var(--text);
+      border: 1.5px solid var(--border-light);
+      border-radius: 10px;
+      font-weight: 800;
+      outline: none;
+      margin-bottom: 12px;
+    }
+    .pin-input:focus { border-color: var(--green-vivid); }
+    .pin-btn {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid var(--green-vivid);
+      border-radius: 10px;
+      background: var(--wimbledon);
+      color: #fff;
+      font-size: 0.92rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .pin-btn:hover { background: var(--green-vivid); color: #06120b; }
+    .pin-err {
+      color: var(--danger);
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-top: 10px;
+      min-height: 18px;
+    }
+
+    /* ================= LAYOUT ================= */
+    .container {
+      max-width: 1340px;
+      margin: 0 auto;
+      padding: 18px 18px 50px;
+    }
+
+    /* Header Ejecutivo */
+    .topbar {
+      background: linear-gradient(135deg, #10171d 0%, #0c2218 65%, #004d29 100%);
+      border: 1px solid var(--border-light);
+      border-bottom: 3px solid var(--gold);
+      border-radius: 14px;
+      padding: 16px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 16px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .topbar-left img {
+      height: 32px;
+      width: auto;
+      max-width: 210px;
+      object-fit: contain;
+      display: block;
+      flex-shrink: 0;
+    }
+
+    .topbar-title {
+      border-left: 1px solid rgba(255, 255, 255, 0.22);
+      padding-left: 18px;
+      min-width: 0;
+    }
+
+    .topbar-title h1 {
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 900;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: #ffffff;
+    }
+
+    .status-line {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 3px;
+      font-size: 0.78rem;
+      color: #b7d7c6;
+      font-weight: 600;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green-vivid);
       display: inline-block;
+      box-shadow: 0 0 8px var(--green-vivid);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .top-btn {
+      background: rgba(10, 13, 16, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #e2e8f0;
+      padding: 8px 13px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .top-btn:hover {
+      border-color: var(--gold);
+      color: #ffffff;
+      background: rgba(10, 13, 16, 0.8);
+    }
+    .top-btn.active-demo {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: #0a0d10;
+    }
+
+    /* Barra de filtros */
+    .filters-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: flex-end;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 135px;
+      flex: 1 1 140px;
+    }
+    .filter-group.dates-quick { flex: 0 0 auto; }
+
+    .filter-group label {
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--muted);
+      letter-spacing: 0.8px;
+    }
+
+    .filter-group select,
+    .filter-group input[type="date"] {
+      padding: 8px 10px;
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      background: var(--bg-dark);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      outline: none;
+      color-scheme: dark;
+    }
+    .filter-group select:focus,
+    .filter-group input[type="date"]:focus {
+      border-color: var(--green-vivid);
+    }
+
+    .quick-dates {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .qdate-btn {
+      padding: 8px 11px;
+      border: 1px solid var(--border-light);
+      background: var(--surface-2);
+      color: var(--muted);
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .qdate-btn:hover { color: var(--text); border-color: var(--green-vivid); }
+    .qdate-btn.active {
+      background: var(--wimbledon);
+      border-color: var(--green-vivid);
+      color: #ffffff;
+    }
+
+    /* Tarjetas KPI */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
       margin-bottom: 16px;
     }
-    .pin-logo-wrap img { height: 30px; display: block; }
-    .pin-box h2 { margin: 0 0 6px; font-size: 1.25rem; color: var(--wimbledon); text-transform: uppercase; letter-spacing: 1px; }
-    .pin-box p { margin: 0 0 18px; font-size: 0.88rem; color: var(--muted); }
-    .pin-input {
-      width: 100%; padding: 12px; font-size: 1.5rem; letter-spacing: 10px; text-align: center;
-      border: 2px solid var(--border); border-radius: 10px; font-weight: 800; outline: none; margin-bottom: 12px;
-    }
-    .pin-input:focus { border-color: var(--wimbledon); }
-    .pin-btn {
-      width: 100%; padding: 12px; border: none; border-radius: 10px; background: var(--wimbledon);
-      color: #fff; font-size: 0.96rem; font-weight: 800; text-transform: uppercase; cursor: pointer;
-    }
-    .pin-err { color: var(--danger); font-size: 0.84rem; font-weight: 700; margin-top: 10px; min-height: 18px; }
 
-    /* Layout */
-    .container { max-width: 1320px; margin: 0 auto; padding: 18px 20px 50px; }
-
-    .topbar {
-      background: var(--wimbledon); color: #fff; border-radius: 14px; padding: 14px 22px;
-      border-bottom: 4px solid var(--gold); display: flex; justify-content: space-between;
-      align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 16px;
-      box-shadow: 0 6px 18px rgba(0, 82, 43, 0.2);
-    }
-    .topbar-left { display: flex; align-items: center; gap: 16px; }
-    .topbar-left img { height: 34px; display: block; }
-    .topbar-title { border-left: 1px solid rgba(255,255,255,0.3); padding-left: 16px; }
-    .topbar-title h1 { margin: 0; font-size: 1.15rem; letter-spacing: 1px; text-transform: uppercase; }
-    .topbar-title span { font-size: 0.8rem; color: #dcf2e5; }
-    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .top-btn {
-      background: rgba(255,255,255,0.14); border: 1.5px solid rgba(255,255,255,0.45);
-      color: #fff; padding: 7px 12px; border-radius: 8px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
-    }
-    .top-btn:hover { background: rgba(255,255,255,0.26); }
-    .top-btn.active-demo { background: var(--gold); border-color: #fff; color: #1b241f; }
-
-    /* Filtros */
-    .filters-card {
-      background: var(--card-ivory); border: 1.5px solid var(--border); border-radius: 12px;
-      padding: 14px 18px; margin-bottom: 16px; display: flex; flex-wrap: wrap; gap: 12px;
-      align-items: flex-end; box-shadow: 0 3px 10px rgba(27, 36, 31, 0.04);
-    }
-    .filter-group { display: flex; flex-direction: column; gap: 5px; min-width: 135px; }
-    .filter-group label { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; color: var(--muted); letter-spacing: 0.5px; }
-    .filter-group select, .filter-group input[type="date"] {
-      padding: 8px 10px; border: 1.5px solid var(--border); border-radius: 8px;
-      background: #fff; color: var(--text); font-family: inherit; font-size: 0.85rem; font-weight: 600; outline: none;
-    }
-    .filter-group select:focus, .filter-group input[type="date"]:focus { border-color: var(--wimbledon); }
-    .quick-dates { display: flex; gap: 6px; flex-wrap: wrap; }
-    .qdate-btn {
-      padding: 8px 11px; border: 1.5px solid var(--border); background: var(--surface-soft);
-      color: var(--text); border-radius: 8px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
-    }
-    .qdate-btn.active { background: var(--wimbledon); border-color: var(--wimbledon-dark); color: #fff; }
-
-    /* KPIs */
-    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 16px; }
     .kpi-card {
-      background: var(--card-ivory); border: 1.5px solid var(--border); border-left: 5px solid var(--wimbledon);
-      border-radius: 12px; padding: 16px 18px; box-shadow: 0 3px 10px rgba(27, 36, 31, 0.04);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--green-vivid);
+      border-radius: 12px;
+      padding: 16px 18px;
+      position: relative;
+      overflow: hidden;
     }
-    .kpi-card.gold { border-left-color: var(--gold); }
-    .kpi-label { font-size: 0.76rem; font-weight: 800; text-transform: uppercase; color: var(--muted); letter-spacing: 0.5px; }
-    .kpi-value { font-size: 2.1rem; font-weight: 900; color: var(--wimbledon); margin: 4px 0 2px; line-height: 1.1; }
-    .kpi-sub { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+    .kpi-card.gold { border-top-color: var(--gold); }
+
+    .kpi-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--muted);
+      letter-spacing: 0.9px;
+    }
+    .kpi-value {
+      font-size: 2.2rem;
+      font-weight: 900;
+      color: #ffffff;
+      margin: 6px 0 2px;
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-card.gold .kpi-value { color: var(--gold); }
+    .kpi-card:not(.gold) .kpi-value { color: var(--green-vivid); }
+
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
 
     /* Gráficas */
-    .charts-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 16px; }
-    .chart-card {
-      background: var(--card-ivory); border: 1.5px solid var(--border); border-radius: 12px;
-      padding: 16px 18px; box-shadow: 0 3px 10px rgba(27, 36, 31, 0.04);
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin-bottom: 16px;
     }
-    .chart-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
-    .chart-header h3 { margin: 0; font-size: 0.96rem; font-weight: 800; color: var(--text); text-transform: uppercase; letter-spacing: 0.4px; }
-    .chart-header span { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+    .chart-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .chart-header h3 {
+      margin: 0;
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--text);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+    .chart-header span {
+      font-size: 0.74rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
 
     /* Muro y detalle */
     .wall-card {
-      background: var(--card-ivory); border: 1.5px solid var(--border); border-radius: 12px;
-      padding: 18px; box-shadow: 0 3px 10px rgba(27, 36, 31, 0.04);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
     }
-    .wall-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; border-bottom: 1.5px solid var(--border); padding-bottom: 12px; }
+    .wall-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
     .tab-btn {
-      padding: 8px 14px; border-radius: 8px; border: 1.5px solid var(--border);
-      background: var(--surface-soft); color: var(--text); font-size: 0.83rem; font-weight: 700; cursor: pointer;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border-light);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
     }
-    .tab-btn.active { background: var(--wimbledon); border-color: var(--wimbledon-dark); color: #fff; }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active {
+      background: var(--wimbledon);
+      border-color: var(--green-vivid);
+      color: #ffffff;
+    }
 
     .feed-list {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
-      gap: 12px; max-height: 460px; overflow-y: auto; padding-right: 4px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 12px;
+      max-height: 480px;
+      overflow-y: auto;
+      padding-right: 4px;
     }
+    .feed-list::-webkit-scrollbar { width: 6px; }
+    .feed-list::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 99px; }
+
     .feed-item {
-      background: #fff; border: 1.5px solid var(--border); border-radius: 10px; padding: 12px 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 14px;
     }
     .feed-meta {
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
-      font-size: 0.74rem; color: var(--muted); font-weight: 700; margin-bottom: 6px; gap: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      font-size: 0.73rem;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 8px;
+      gap: 6px;
     }
     .staff-pill {
-      display: inline-block;
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 2px 7px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-dark);
+      border: 1px solid var(--border-light);
+      color: var(--gold);
+      padding: 3px 9px;
       border-radius: 6px;
-      font-size: 0.72rem;
+      font-size: 0.73rem;
       font-weight: 800;
-      margin-bottom: 6px;
+      letter-spacing: 0.3px;
+      margin-bottom: 8px;
     }
-    .badge { padding: 2px 8px; border-radius: 99px; font-size: 0.69rem; font-weight: 800; text-transform: uppercase; }
-    .badge.green { background: var(--green-tint); color: var(--wimbledon); }
-    .badge.amber { background: #fdf3dc; color: #9c6b08; }
-    .badge.red { background: #fde8e8; color: var(--danger); }
-    .feed-text { margin: 0; font-size: 0.89rem; line-height: 1.4; color: var(--text); }
+    .badge {
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .badge.green { background: var(--green-soft); color: var(--green-vivid); border: 1px solid rgba(0, 200, 107, 0.3); }
+    .badge.amber { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
+    .badge.red { background: rgba(239, 68, 68, 0.16); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
+
+    .feed-text {
+      margin: 0;
+      font-size: 0.86rem;
+      line-height: 1.45;
+      color: #dbe4ee;
+    }
     .detail-grid {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
-      margin: 8px 0; font-size: 0.78rem;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin: 8px 0 10px;
+      font-size: 0.78rem;
     }
     .detail-box {
-      background: var(--surface-soft); border-radius: 6px; padding: 5px 7px; text-align: center;
+      background: var(--bg-dark);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 6px;
+      text-align: center;
+      font-weight: 700;
+      color: var(--text);
     }
-    .detail-box strong { display: block; font-size: 0.68rem; color: var(--muted); text-transform: uppercase; }
-    .empty-state { grid-column: 1 / -1; text-align: center; padding: 28px; color: var(--muted); font-weight: 600; }
+    .detail-box strong {
+      display: block;
+      font-size: 0.64rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 2px;
+    }
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 32px;
+      color: var(--muted);
+      font-weight: 600;
+    }
 
+    /* ================= RESPONSIVE ================= */
     @media (max-width: 960px) {
       .kpi-grid { grid-template-columns: repeat(2, 1fr); }
       .charts-grid { grid-template-columns: 1fr; }
     }
-    @media (max-width: 540px) {
-      .kpi-grid { grid-template-columns: 1fr; }
-      .topbar-title { border-left: none; padding-left: 0; }
+
+    @media (max-width: 680px) {
+      .container { padding: 12px 12px 40px; }
+      .topbar {
+        padding: 16px;
+        gap: 12px;
+      }
+      .topbar-left {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+        width: 100%;
+      }
+      .topbar-left img {
+        height: 28px;
+        max-width: 100%;
+      }
+      .topbar-title {
+        border-left: none;
+        padding-left: 0;
+        border-top: 1px dashed rgba(255, 255, 255, 0.22);
+        padding-top: 10px;
+        width: 100%;
+      }
+      .topbar-title h1 {
+        font-size: 1.02rem;
+      }
+      .topbar-actions {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+      }
+      .top-btn {
+        padding: 8px 6px;
+        font-size: 0.72rem;
+        text-align: center;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .kpi-value { font-size: 1.75rem; }
+      .feed-list { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
 
-  <!-- PIN -->
+  <!-- PANTALLA DE PIN -->
   <div class="pin-overlay" id="pinOverlay">
     <div class="pin-box">
       <div class="pin-logo-wrap">
         <img src="CW_BCO_HORIZONTAL.png" alt="CENTR☆L WINGS" onerror="this.outerHTML='<strong style=color:#fff>CENTR☆L WINGS</strong>'" />
       </div>
-      <h2>Tablero de Gerencia</h2>
-      <p>Ingresa tu PIN de acceso para ver las métricas</p>
+      <h2>Centro de Mando</h2>
+      <p>Acceso exclusivo gerencia · Ingresa tu PIN</p>
       <input type="password" id="pinInput" class="pin-input" maxlength="6" placeholder="••••" inputmode="numeric" />
-      <button type="button" class="pin-btn" id="pinSubmit">Entrar al Tablero</button>
+      <button type="button" class="pin-btn" id="pinSubmit">Desbloquear Tablero</button>
       <div class="pin-err" id="pinErr"></div>
     </div>
   </div>
 
   <div class="container">
+    <!-- ENCABEZADO -->
     <header class="topbar">
       <div class="topbar-left">
         <img src="CW_BCO_HORIZONTAL.png" alt="CENTR☆L WINGS" onerror="this.outerHTML='<strong style=font-size:1.3rem>CENTR☆L WINGS</strong>'" />
         <div class="topbar-title">
-          <h1>Tablero Marcador Final</h1>
-          <span id="statusText">Conectando con Google Sheets...</span>
+          <h1>Marcador Final · Métricas</h1>
+          <div class="status-line">
+            <span class="live-dot" id="liveDot"></span>
+            <span id="statusText">Conectando con Google Sheets...</span>
+          </div>
         </div>
       </div>
 
       <div class="topbar-actions">
-        <button type="button" class="top-btn" id="demoToggleBtn">Probar Modo Demo</button>
+        <button type="button" class="top-btn" id="demoToggleBtn">Modo Demo</button>
         <button type="button" class="top-btn" id="refreshBtn">↻ Actualizar</button>
         <button type="button" class="top-btn" id="lockBtn">🔒 Bloquear</button>
       </div>
@@ -237,7 +593,7 @@
 
     <!-- FILTROS -->
     <section class="filters-card">
-      <div class="filter-group">
+      <div class="filter-group dates-quick">
         <label>Rango Rápido</label>
         <div class="quick-dates">
           <button type="button" class="qdate-btn" data-range="today">Hoy</button>
@@ -302,22 +658,22 @@
       <div class="kpi-card">
         <div class="kpi-label">Total Encuestas</div>
         <div class="kpi-value" id="kpiTotal">0</div>
-        <div class="kpi-sub">En el rango seleccionado</div>
+        <div class="kpi-sub">En el rango activo</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">Índice de Excelencia</div>
+        <div class="kpi-label">Índice Excelencia</div>
         <div class="kpi-value" id="kpiExcelencia">0%</div>
         <div class="kpi-sub">Alimentos, Bebidas y Servicio</div>
       </div>
       <div class="kpi-card gold">
-        <div class="kpi-label">Sí nos Recomiendan</div>
+        <div class="kpi-label">Recomendación</div>
         <div class="kpi-value" id="kpiRecomienda">0%</div>
-        <div class="kpi-sub">Definitivamente + Probablemente sí</div>
+        <div class="kpi-sub">Definitivamente + Probablemente</div>
       </div>
       <div class="kpi-card gold">
-        <div class="kpi-label">Clientes Recurrentes</div>
+        <div class="kpi-label">Recurrentes</div>
         <div class="kpi-value" id="kpiRecurrentes">0%</div>
-        <div class="kpi-sub">Ya nos habían visitado antes</div>
+        <div class="kpi-sub">Ya nos habían visitado</div>
       </div>
     </section>
 
@@ -326,7 +682,7 @@
       <div class="chart-card">
         <div class="chart-header">
           <h3>Alimentos vs Bebidas vs Servicio</h3>
-          <span>Conteo por calificación</span>
+          <span>Calificaciones</span>
         </div>
         <div id="chartRatings"></div>
       </div>
@@ -341,41 +697,41 @@
 
       <div class="chart-card">
         <div class="chart-header">
-          <h3>Desglose Redes Sociales / Radio</h3>
-          <span>TikTok, FB, IG, Foodie y Radio</span>
+          <h3>Redes Sociales y Radio</h3>
+          <span>Desglose por medio</span>
         </div>
         <div id="chartSocial"></div>
       </div>
 
       <div class="chart-card">
         <div class="chart-header">
-          <h3>¿Recomendarían Central Wings?</h3>
-          <span>Nivel de lealtad</span>
+          <h3>Nivel de Recomendación</h3>
+          <span>Lealtad de marca</span>
         </div>
         <div id="chartRecommend"></div>
       </div>
 
       <div class="chart-card">
         <div class="chart-header">
-          <h3>Rango de Edad de Acompañantes</h3>
-          <span>Perfil del grupo en mesa</span>
+          <h3>Edad de Acompañantes</h3>
+          <span>Perfil por mesa</span>
         </div>
         <div id="chartAges"></div>
       </div>
 
       <div class="chart-card">
         <div class="chart-header">
-          <h3>Evolución de Encuestas por Día</h3>
-          <span>Volumen diario en el periodo</span>
+          <h3>Volumen Diario</h3>
+          <span>Evolución de respuestas</span>
         </div>
         <div id="chartTrend"></div>
       </div>
     </section>
 
-    <!-- MURO Y DETALLE POR MESA -->
+    <!-- DETALLE Y VOZ DEL CLIENTE -->
     <section class="wall-card">
       <div class="chart-header" style="margin-bottom: 12px;">
-        <h3>Detalle y Voz del Cliente</h3>
+        <h3>Detalle por Mesa y Voz del Cliente</h3>
         <span id="wallCount">0 registros</span>
       </div>
       <div class="wall-tabs">
@@ -429,6 +785,9 @@
       dynamicAnimation: { enabled: true, speed: 550 }
     };
 
+    const darkGrid = { borderColor: "#232d38", strokeDashArray: 4 };
+    const darkTooltip = { theme: "dark" };
+
     function esc(str) {
       return String(str || "").replace(/[&<>"']/g, m => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -437,12 +796,14 @@
 
     function initCharts() {
       chartRatings = new ApexCharts(document.querySelector("#chartRatings"), {
-        chart: { type: "bar", height: 290, toolbar: { show: false }, animations: commonAnim, fontFamily: "inherit" },
-        plotOptions: { bar: { borderRadius: 6, columnWidth: "62%" } },
-        colors: ["#00703c", "#4caf50", "#e09f1f", "#d63b3b"],
-        dataLabels: { enabled: true, style: { fontSize: "11px" } },
-        xaxis: { categories: ["Alimentos", "Bebidas", "Servicio"] },
-        legend: { position: "top" },
+        chart: { type: "bar", height: 280, toolbar: { show: false }, animations: commonAnim, background: "transparent", foreColor: "#94a3b8", fontFamily: "inherit" },
+        grid: darkGrid,
+        tooltip: darkTooltip,
+        plotOptions: { bar: { borderRadius: 5, columnWidth: "62%" } },
+        colors: ["#00c86b", "#38bdf8", "#f59e0b", "#ef4444"],
+        dataLabels: { enabled: true, style: { fontSize: "11px", colors: ["#0a0d10"] } },
+        xaxis: { categories: ["Alimentos", "Bebidas", "Servicio"], axisBorder: { color: "#232d38" }, axisTicks: { color: "#232d38" } },
+        legend: { position: "top", labels: { colors: "#cbd5e1" } },
         series: [
           { name: "Excelente", data: [0, 0, 0] },
           { name: "Bueno", data: [0, 0, 0] },
@@ -453,54 +814,76 @@
       chartRatings.render();
 
       chartChannels = new ApexCharts(document.querySelector("#chartChannels"), {
-        chart: { type: "bar", height: 290, toolbar: { show: false }, animations: commonAnim, fontFamily: "inherit" },
-        plotOptions: { bar: { horizontal: true, borderRadius: 6, distributed: true } },
-        colors: ["#00703c", "#009952", "#c69c46", "#2e7d32", "#5d6962", "#8d9991"],
+        chart: { type: "bar", height: 280, toolbar: { show: false }, animations: commonAnim, background: "transparent", foreColor: "#94a3b8", fontFamily: "inherit" },
+        grid: darkGrid,
+        tooltip: darkTooltip,
+        plotOptions: { bar: { horizontal: true, borderRadius: 5, distributed: true } },
+        colors: ["#00c86b", "#00703c", "#d4af37", "#38bdf8", "#a855f7", "#64748b"],
         legend: { show: false },
-        dataLabels: { enabled: true },
-        xaxis: { categories: [] },
+        dataLabels: { enabled: true, style: { colors: ["#ffffff"] } },
+        xaxis: { categories: [], axisBorder: { color: "#232d38" }, axisTicks: { color: "#232d38" } },
         series: [{ name: "Clientes", data: [] }]
       });
       chartChannels.render();
 
       chartSocial = new ApexCharts(document.querySelector("#chartSocial"), {
-        chart: { type: "bar", height: 270, toolbar: { show: false }, animations: commonAnim, fontFamily: "inherit" },
-        plotOptions: { bar: { borderRadius: 6, columnWidth: "52%", distributed: true } },
-        colors: ["#111111", "#1877f2", "#e1306c", "#c69c46", "#00703c"],
+        chart: { type: "bar", height: 265, toolbar: { show: false }, animations: commonAnim, background: "transparent", foreColor: "#94a3b8", fontFamily: "inherit" },
+        grid: darkGrid,
+        tooltip: darkTooltip,
+        plotOptions: { bar: { borderRadius: 5, columnWidth: "52%", distributed: true } },
+        colors: ["#e2e8f0", "#3b82f6", "#ec4899", "#d4af37", "#00c86b"],
         legend: { show: false },
-        dataLabels: { enabled: true },
-        xaxis: { categories: ["TikTok", "Facebook", "Instagram", "Foodie", "Radio"] },
+        dataLabels: { enabled: true, style: { colors: ["#0a0d10"] } },
+        xaxis: { categories: ["TikTok", "Facebook", "Instagram", "Foodie", "Radio"], axisBorder: { color: "#232d38" }, axisTicks: { color: "#232d38" } },
         series: [{ name: "Menciones", data: [0, 0, 0, 0, 0] }]
       });
       chartSocial.render();
 
       chartRecommend = new ApexCharts(document.querySelector("#chartRecommend"), {
-        chart: { type: "donut", height: 270, animations: commonAnim, fontFamily: "inherit" },
+        chart: { type: "donut", height: 265, animations: commonAnim, background: "transparent", foreColor: "#cbd5e1", fontFamily: "inherit" },
+        tooltip: darkTooltip,
+        stroke: { colors: ["#12171d"], width: 2 },
         labels: ["Definitivamente sí", "Probablemente sí", "Tal vez", "No"],
-        colors: ["#00703c", "#4caf50", "#e09f1f", "#d63b3b"],
-        legend: { position: "bottom" },
-        plotOptions: { pie: { donut: { size: "62%", labels: { show: true, total: { show: true, label: "Total" } } } } },
+        colors: ["#00c86b", "#38bdf8", "#f59e0b", "#ef4444"],
+        legend: { position: "bottom", labels: { colors: "#cbd5e1" } },
+        plotOptions: {
+          pie: {
+            donut: {
+              size: "64%",
+              labels: {
+                show: true,
+                name: { color: "#94a3b8" },
+                value: { color: "#ffffff", fontWeight: 800 },
+                total: { show: true, label: "Total", color: "#d4af37" }
+              }
+            }
+          }
+        },
         series: [0, 0, 0, 0]
       });
       chartRecommend.render();
 
       chartAges = new ApexCharts(document.querySelector("#chartAges"), {
-        chart: { type: "bar", height: 270, toolbar: { show: false }, animations: commonAnim, fontFamily: "inherit" },
-        plotOptions: { bar: { borderRadius: 6, columnWidth: "56%" } },
-        colors: ["#00703c"],
-        dataLabels: { enabled: true },
-        xaxis: { categories: ["<12", "12-17", "18-25", "26-35", "36-45", "46-59", "60+", "Solo(a)"] },
+        chart: { type: "bar", height: 265, toolbar: { show: false }, animations: commonAnim, background: "transparent", foreColor: "#94a3b8", fontFamily: "inherit" },
+        grid: darkGrid,
+        tooltip: darkTooltip,
+        plotOptions: { bar: { borderRadius: 5, columnWidth: "54%" } },
+        colors: ["#d4af37"],
+        dataLabels: { enabled: true, style: { colors: ["#0a0d10"] } },
+        xaxis: { categories: ["<12", "12-17", "18-25", "26-35", "36-45", "46-59", "60+", "Solo(a)"], axisBorder: { color: "#232d38" }, axisTicks: { color: "#232d38" } },
         series: [{ name: "Mesas", data: [0, 0, 0, 0, 0, 0, 0, 0] }]
       });
       chartAges.render();
 
       chartTrend = new ApexCharts(document.querySelector("#chartTrend"), {
-        chart: { type: "area", height: 270, toolbar: { show: false }, animations: commonAnim, fontFamily: "inherit" },
-        colors: ["#00703c"],
+        chart: { type: "area", height: 265, toolbar: { show: false }, animations: commonAnim, background: "transparent", foreColor: "#94a3b8", fontFamily: "inherit" },
+        grid: darkGrid,
+        tooltip: darkTooltip,
+        colors: ["#00c86b"],
         stroke: { curve: "smooth", width: 3 },
-        fill: { type: "gradient", gradient: { shadeIntensity: 1, opacityFrom: 0.4, opacityTo: 0.05 } },
-        dataLabels: { enabled: true },
-        xaxis: { categories: [] },
+        fill: { type: "gradient", gradient: { shadeIntensity: 1, opacityFrom: 0.42, opacityTo: 0.04 } },
+        dataLabels: { enabled: true, style: { colors: ["#ffffff"] }, background: { enabled: true, foreColor: "#0a0d10", borderRadius: 4, borderWidth: 0 } },
+        xaxis: { categories: [], axisBorder: { color: "#232d38" }, axisTicks: { color: "#232d38" } },
         series: [{ name: "Encuestas", data: [] }]
       });
       chartTrend.render();
@@ -508,16 +891,16 @@
 
     async function loadLiveData() {
       const status = document.getElementById("statusText");
-      status.textContent = "Sincronizando datos en vivo...";
+      status.textContent = "Sincronizando en vivo...";
       try {
         const res = await fetch(SCRIPT_URL);
         const json = await res.json();
         liveData = Array.isArray(json) ? json : [];
-        status.textContent = `En vivo · ${liveData.length} encuestas totales · ${new Date().toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" })}`;
+        status.textContent = `En vivo · ${liveData.length} encuestas · ${new Date().toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" })}`;
         populateWaiterFilter(liveData);
         renderDashboard();
       } catch (err) {
-        status.textContent = "Error al leer Sheets (revisa permisos de Apps Script)";
+        status.textContent = "Error de conexión con Google Sheets";
         console.error(err);
       }
     }
@@ -738,7 +1121,7 @@
                 <div class="detail-box"><strong>Bebidas</strong>${esc(r["Bebidas"] || "-")}</div>
                 <div class="detail-box"><strong>Servicio</strong>${esc(r["Servicio"] || "-")}</div>
               </div>
-              <p class="feed-text" style="font-size:0.83rem;">
+              <p class="feed-text" style="font-size:0.82rem;">
                 <strong>Cliente:</strong> ${esc(r["Nombre"] || "Anónimo")} ${r["Telefono"] ? `(${esc(r["Telefono"])})` : ""}<br/>
                 ${motivos}
               </p>
@@ -842,12 +1225,14 @@
     document.getElementById("demoToggleBtn").addEventListener("click", (e) => {
       demoMode = !demoMode;
       e.target.classList.toggle("active-demo", demoMode);
-      e.target.textContent = demoMode ? "Modo Demo (Activo)" : "Probar Modo Demo";
+      e.target.textContent = demoMode ? "Demo Activo" : "Modo Demo";
+      document.getElementById("liveDot").style.background = demoMode ? "#d4af37" : "#00c86b";
+      document.getElementById("liveDot").style.boxShadow = demoMode ? "0 0 8px #d4af37" : "0 0 8px #00c86b";
       const src = demoMode ? getDemoData() : liveData;
       populateWaiterFilter(src);
       document.getElementById("statusText").textContent = demoMode
-        ? "Modo Demo activo (42 encuestas simuladas)"
-        : `En vivo · ${liveData.length} encuestas totales`;
+        ? "Modo Demo · 42 encuestas simuladas"
+        : `En vivo · ${liveData.length} encuestas`;
       renderDashboard();
     });
 
