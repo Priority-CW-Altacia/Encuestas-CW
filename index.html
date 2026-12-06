@@ -33,7 +33,6 @@
       flex-direction: column;
       align-items: center;
       padding: 18px 16px 40px;
-      /* Fondo crema con patrón táctico sutil de tablero de entrenador */
       background-color: var(--bg-cream);
       background-image: url("data:image/svg+xml,%3Csvg width='260' height='260' viewBox='0 0 260 260' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%2300703c' stroke-opacity='0.065' stroke-width='1.5'%3E%3Crect x='10' y='10' width='240' height='240' rx='8' stroke-dasharray='6 6'/%3E%3Ccircle cx='130' cy='130' r='34'/%3E%3Cline x1='10' y1='130' x2='250' y2='130'/%3E%3Cpath d='M45 65 L61 81 M61 65 L45 81' stroke-width='2'/%3E%3Cpath d='M195 180 L211 196 M211 180 L195 196' stroke-width='2'/%3E%3Ccircle cx='205' cy='72' r='9' stroke-width='2'/%3E%3Ccircle cx='55' cy='190' r='9' stroke-width='2'/%3E%3Cpath d='M65 182 Q 110 140 165 92' stroke-dasharray='4 4'/%3E%3Cpath d='M158 92 L166 91 L164 99'/%3E%3C/g%3E%3C/svg%3E");
     }
@@ -43,7 +42,7 @@
       max-width: 820px;
     }
 
-    /* Encabezado estilo pinza de tabla táctica en Verde Wimbledon */
+    /* Encabezado */
     .clipboard-top {
       background: var(--wimbledon);
       color: #ffffff;
@@ -52,7 +51,6 @@
       margin-bottom: 16px;
       border-bottom: 4px solid var(--gold);
       box-shadow: 0 6px 18px rgba(0, 82, 43, 0.2);
-      position: relative;
     }
 
     .header-row {
@@ -80,16 +78,15 @@
       user-select: none;
     }
 
-    .branch-badge {
+    .branch-pill {
       background: rgba(255, 255, 255, 0.14);
-      border: 1.5px solid rgba(255, 255, 255, 0.5);
+      border: 1.5px solid rgba(255, 255, 255, 0.45);
       color: #ffffff;
-      padding: 6px 12px;
+      padding: 5px 11px;
       border-radius: 8px;
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       font-weight: 800;
       letter-spacing: 1px;
-      cursor: pointer;
       white-space: nowrap;
     }
 
@@ -120,7 +117,7 @@
     }
 
     /* Progress bar */
-    .progress-wrap { margin-bottom: 16px; }
+    .progress-wrap { margin-bottom: 16px; display: none; }
     .progress-meta {
       display: flex;
       justify-content: space-between;
@@ -144,7 +141,7 @@
       transition: width 0.3s ease;
     }
 
-    /* Cards estilo hoja de jugada */
+    /* Cards */
     .card {
       background: var(--card-ivory);
       border: 1.5px solid var(--border);
@@ -153,6 +150,10 @@
       padding: 16px 18px;
       margin-bottom: 14px;
       box-shadow: 0 3px 10px rgba(27, 36, 31, 0.05);
+    }
+
+    .card.staff-card {
+      border-left-color: var(--gold);
     }
 
     .card.error {
@@ -201,12 +202,13 @@
       white-space: nowrap;
     }
 
-    /* Botones compactos y del mismo tamaño */
+    /* Botones compactos y uniformes */
     .options-grid {
       display: grid;
       gap: 8px;
       margin-bottom: 6px;
     }
+    .grid-2 { grid-template-columns: repeat(2, 1fr); }
     .grid-3 { grid-template-columns: repeat(3, 1fr); }
     .grid-4 { grid-template-columns: repeat(4, 1fr); }
     .grid-5 { grid-template-columns: repeat(5, 1fr); }
@@ -234,9 +236,7 @@
       background: var(--green-tint);
     }
 
-    .opt-btn:active {
-      transform: scale(0.98);
-    }
+    .opt-btn:active { transform: scale(0.98); }
 
     .opt-btn.selected {
       background: var(--wimbledon);
@@ -256,21 +256,14 @@
       font-weight: 700;
     }
 
-    .req-dot {
-      color: var(--wimbledon);
-      font-weight: 900;
-    }
-
-    .opt-hint {
-      font-weight: 600;
-      font-size: 0.75rem;
-      color: #88928b;
-    }
+    .req-dot { color: var(--wimbledon); font-weight: 900; }
+    .opt-hint { font-weight: 600; font-size: 0.75rem; color: #88928b; }
 
     input[type="text"],
     input[type="tel"],
     input[type="email"],
     input[type="date"],
+    input[type="password"],
     textarea {
       width: 100%;
       background: #ffffff;
@@ -278,7 +271,7 @@
       color: var(--text);
       border-radius: 8px;
       padding: 10px 12px;
-      font-size: 0.93rem;
+      font-size: 0.94rem;
       font-family: inherit;
       outline: none;
     }
@@ -293,10 +286,7 @@
       box-shadow: 0 0 0 3px rgba(0, 112, 60, 0.12);
     }
 
-    textarea {
-      min-height: 76px;
-      resize: vertical;
-    }
+    textarea { min-height: 76px; resize: vertical; }
 
     .sub-box {
       margin-top: 10px;
@@ -306,7 +296,6 @@
     }
     .sub-box.visible { display: block; }
 
-    /* 2 columnas para tablet */
     .form-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -373,45 +362,101 @@
     /* Thank you screen */
     .thanks-card {
       text-align: center;
-      padding: 46px 24px;
+      padding: 54px 24px;
       border-left: 1.5px solid var(--border);
       border-top: 5px solid var(--wimbledon);
     }
     .thanks-badge {
-      width: 86px;
-      height: 86px;
+      width: 96px;
+      height: 96px;
       border-radius: 50%;
       background: var(--wimbledon);
       border: 4px solid var(--gold);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      margin-bottom: 16px;
-      padding: 16px;
+      margin-bottom: 18px;
+      padding: 18px;
       box-shadow: 0 6px 18px rgba(0, 112, 60, 0.25);
+      user-select: none;
+      cursor: default;
     }
     .thanks-badge img {
       width: 100%;
       height: 100%;
       object-fit: contain;
+      pointer-events: none;
     }
     .thanks-badge .fallback-check {
       display: none;
-      font-size: 2.2rem;
+      font-size: 2.4rem;
       color: #ffffff;
       line-height: 1;
     }
     .thanks-card h2 {
-      margin: 0 0 8px;
-      font-size: 1.7rem;
+      margin: 0 0 10px;
+      font-size: 1.85rem;
       color: var(--wimbledon);
       text-transform: uppercase;
       letter-spacing: 0.5px;
     }
     .thanks-card p {
       color: var(--muted);
-      font-size: 1rem;
-      margin: 0 0 18px;
+      font-size: 1.04rem;
+      margin: 0 0 12px;
+      max-width: 480px;
+      margin-inline: auto;
+    }
+
+    /* Modal PIN oculto para reiniciar */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(16, 26, 20, 0.85);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 20px;
+    }
+    .modal-overlay.open { display: flex; }
+
+    .modal-box {
+      background: var(--card-ivory);
+      border: 2px solid var(--gold);
+      border-radius: 14px;
+      padding: 24px;
+      width: 100%;
+      max-width: 340px;
+      text-align: center;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    }
+    .modal-box h3 {
+      margin: 0 0 6px;
+      color: var(--wimbledon);
+      text-transform: uppercase;
+      font-size: 1.1rem;
+    }
+    .modal-box p {
+      margin: 0 0 14px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .pin-input {
+      text-align: center;
+      font-size: 1.5rem !important;
+      letter-spacing: 10px;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .modal-actions button {
+      padding: 10px 12px;
+      font-size: 0.88rem;
     }
   </style>
 </head>
@@ -428,15 +473,12 @@
           />
           <div class="brand-fallback" id="brandFallback">CENTR☆L WINGS</div>
         </div>
-
-        <button type="button" class="branch-badge" id="branchBtn" title="Tocar para cambiar sucursal">
-          SUCURSAL: ALTACIA
-        </button>
+        <span class="branch-pill" id="branchDisplay">ALTACIA</span>
       </div>
 
       <div class="survey-banner">
-        <h1 class="survey-title">MARCADOR FINAL</h1>
-        <span class="survey-sub">Encuesta de Satisfacción · Tu opinión define la jugada</span>
+        <h1 class="survey-title" id="bannerTitle">CONTROL DE MESA (STAFF)</h1>
+        <span class="survey-sub" id="bannerSub">Configura mesa y mesero antes de entregar la tablet</span>
       </div>
     </header>
 
@@ -451,8 +493,47 @@
     </div>
 
     <form id="surveyForm" novalidate>
+      <!-- ==================== PASO 0: SOLO STAFF ==================== -->
+      <section class="step active" id="stepStaff">
+        <div class="card staff-card">
+          <div class="q-title">
+            Sucursal activa
+          </div>
+          <div class="options-grid grid-2" id="branchGrid" style="margin-bottom: 0;">
+            <button type="button" class="opt-btn" data-branch="ALTACIA">ALTACIA</button>
+            <button type="button" class="opt-btn" data-branch="CENTROMAX">CENTROMAX</button>
+          </div>
+        </div>
+
+        <div class="card staff-card" id="staffMesaCard">
+          <div class="q-title">
+            Número de Mesa
+            <span class="req">Obligatorio</span>
+          </div>
+          <input type="text" id="mesaInput" placeholder="Ej. 12, 24, Terraza 3, Barra..." autocomplete="off" />
+        </div>
+
+        <div class="card staff-card" id="staffMeseroCard">
+          <div class="q-title">
+            Nombre del Mesero
+            <span class="req">Obligatorio</span>
+          </div>
+          <div class="options-grid grid-3" id="waiterChips" style="margin-bottom: 10px;"></div>
+          <label class="field-label">O escribe el nombre:</label>
+          <input type="text" id="meseroInput" placeholder="Nombre del mesero que atendió la mesa..." autocomplete="off" />
+        </div>
+
+        <div class="error-msg" id="errorStaff">
+          Ingresa el número de mesa y el nombre del mesero antes de entregar la tablet.
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn-primary" id="startSurveyBtn">Iniciar Encuesta para Cliente →</button>
+        </div>
+      </section>
+
       <!-- ==================== PASO 1: OBLIGATORIAS ==================== -->
-      <section class="step active" id="step1">
+      <section class="step" id="step1">
 
         <!-- 1. Cómo se enteró -->
         <div class="card" data-question="q1">
@@ -618,7 +699,6 @@
           </div>
         </div>
 
-        <!-- Rango de edad acompañantes (OBLIGATORIO y excluyente con Vine solo) -->
         <div class="card" id="edadesCard">
           <div class="q-title">
             Rango de edad de tus acompañantes
@@ -639,7 +719,6 @@
           </div>
         </div>
 
-        <!-- Comentario general -->
         <div class="card">
           <div class="q-title">
             Comentario o sugerencia general
@@ -658,10 +737,11 @@
         </div>
       </section>
 
-      <!-- ==================== PANTALLA GRACIAS ==================== -->
+      <!-- ==================== PANTALLA GRACIAS (FIJA) ==================== -->
       <section class="step" id="stepThanks">
         <div class="card thanks-card">
-          <div class="thanks-badge">
+          <!-- TRIPLE TOQUE AQUÍ PARA ABRIR EL PIN DEL STAFF -->
+          <div class="thanks-badge" id="secretResetTrigger">
             <img
               src="Icono_EstrellaCW_BCO.png"
               alt="Central Wings"
@@ -670,33 +750,108 @@
             <span class="fallback-check" id="fallbackCheck">✓</span>
           </div>
           <h2>¡Jugada Registrada!</h2>
-          <p>Gracias por compartir tu opinión. Nos ayudas a mejorar cada partido en CENTR☆L WINGS.</p>
-          <p style="font-size: 0.88rem;">Reiniciando tablero en <strong id="countdown">4</strong> segundos...</p>
+          <p>Muchas gracias por compartir tu opinión. Nos ayudas a mejorar cada partido en <strong>CENTR☆L WINGS</strong>.</p>
+          <p style="font-size: 0.9rem; margin-top: 16px;">Ya puedes entregar la tablet a tu mesero.</p>
         </div>
       </section>
     </form>
   </div>
 
+  <!-- MODAL OCULTO DE PIN PARA REINICIAR -->
+  <div class="modal-overlay" id="pinModal">
+    <div class="modal-box">
+      <h3>Reiniciar Tablero</h3>
+      <p>Acceso exclusivo staff · Ingresa el PIN</p>
+      <input type="password" id="resetPinInput" class="pin-input" maxlength="6" placeholder="••••" inputmode="numeric" />
+      <div class="error-msg" id="resetPinErr" style="margin: 0 0 10px;">PIN incorrecto</div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="cancelPinBtn" style="flex: 1;">Cancelar</button>
+        <button type="button" class="btn-primary" id="confirmPinBtn" style="flex: 1;">Desbloquear</button>
+      </div>
+    </div>
+  </div>
+
   <script>
-    // PEGA AQUÍ LA URL DE TU GOOGLE APPS SCRIPT IMPLEMENTADO
+    // ============================================================
+    // CONFIGURACIÓN PRINCIPAL
+    // ============================================================
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyLSkVuisTmbwT-_ZyFmH9FwbHzzRlak49E2FpQdiojAlzIUDh5orfu9bjIHwkNrKWq/exec";
+    const STAFF_PIN = "2026"; // PIN para reiniciar desde la pantalla de Gracias
 
-    // Sucursal persistente por tablet
-    const branches = ["ALTACIA", "CENTROMAX"];
+    // Edita aquí los nombres de tus meseros para tener botones rápidos
+    const MESEROS_RAPIDOS = [
+      "Carlos", "Sofía", "Diego", "Valeria", "Luis", "Andrea"
+    ];
+
+    // ================= REFERENCIAS =================
+    const stepStaff = document.getElementById("stepStaff");
+    const step1 = document.getElementById("step1");
+    const step2 = document.getElementById("step2");
+    const stepThanks = document.getElementById("stepThanks");
+    const progressWrap = document.getElementById("progressWrap");
+    const progressFill = document.getElementById("progressFill");
+    const stepLabel = document.getElementById("stepLabel");
+    const stepPercent = document.getElementById("stepPercent");
+    const bannerTitle = document.getElementById("bannerTitle");
+    const bannerSub = document.getElementById("bannerSub");
+    const branchDisplay = document.getElementById("branchDisplay");
+
+    const errorStaff = document.getElementById("errorStaff");
+    const errorStep1 = document.getElementById("errorStep1");
+    const errorStep2 = document.getElementById("errorStep2");
+
+    // ================= SUCURSAL =================
     let currentBranch = localStorage.getItem("cw_branch") || "ALTACIA";
-    const branchBtn = document.getElementById("branchBtn");
-    const updateBranchUI = () => branchBtn.textContent = `SUCURSAL: ${currentBranch}`;
-    updateBranchUI();
+    function syncBranchUI() {
+      branchDisplay.textContent = currentBranch;
+      document.querySelectorAll("#branchGrid .opt-btn").forEach(btn => {
+        btn.classList.toggle("selected", btn.dataset.branch === currentBranch);
+      });
+    }
+    syncBranchUI();
 
-    branchBtn.addEventListener("click", () => {
-      const nextIdx = (branches.indexOf(currentBranch) + 1) % branches.length;
-      currentBranch = branches[nextIdx];
-      localStorage.setItem("cw_branch", currentBranch);
-      updateBranchUI();
+    document.querySelectorAll("#branchGrid .opt-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        currentBranch = btn.dataset.branch;
+        localStorage.setItem("cw_branch", currentBranch);
+        syncBranchUI();
+      });
     });
 
-    // Estado de respuestas
+    // ================= MESEROS RÁPIDOS =================
+    const waiterChipsWrap = document.getElementById("waiterChips");
+    const meseroInput = document.getElementById("meseroInput");
+    const mesaInput = document.getElementById("mesaInput");
+
+    MESEROS_RAPIDOS.forEach(name => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "opt-btn";
+      btn.textContent = name;
+      btn.addEventListener("click", () => {
+        waiterChipsWrap.querySelectorAll(".opt-btn").forEach(b => b.classList.remove("selected"));
+        btn.classList.add("selected");
+        meseroInput.value = name;
+        document.getElementById("staffMeseroCard").classList.remove("error");
+      });
+      waiterChipsWrap.appendChild(btn);
+    });
+
+    meseroInput.addEventListener("input", () => {
+      waiterChipsWrap.querySelectorAll(".opt-btn").forEach(b => {
+        b.classList.toggle("selected", b.textContent.toLowerCase() === meseroInput.value.trim().toLowerCase());
+      });
+      document.getElementById("staffMeseroCard").classList.remove("error");
+    });
+
+    mesaInput.addEventListener("input", () => {
+      document.getElementById("staffMesaCard").classList.remove("error");
+    });
+
+    // ================= ESTADO =================
     const state = {
+      mesa: "",
+      mesero: "",
       entero: "",
       visitas: "",
       redes_detalle: "",
@@ -707,12 +862,40 @@
       edades_acompanantes: []
     };
 
+    // Botón Staff -> Pasar a Encuesta del Cliente
+    document.getElementById("startSurveyBtn").addEventListener("click", () => {
+      const mesa = mesaInput.value.trim();
+      const mesero = meseroInput.value.trim();
+
+      document.getElementById("staffMesaCard").classList.toggle("error", !mesa);
+      document.getElementById("staffMeseroCard").classList.toggle("error", !mesero);
+
+      if (!mesa || !mesero) {
+        errorStaff.style.display = "block";
+        return;
+      }
+
+      errorStaff.style.display = "none";
+      state.mesa = mesa;
+      state.mesero = mesero;
+
+      stepStaff.classList.remove("active");
+      step1.classList.add("active");
+      progressWrap.style.display = "block";
+      progressFill.style.width = "50%";
+      stepLabel.textContent = "1er Tiempo — Califica tu experiencia";
+      stepPercent.textContent = "50%";
+      bannerTitle.textContent = "MARCADOR FINAL";
+      bannerSub.textContent = "Encuesta de Satisfacción · Tu opinión define la jugada";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    // ================= LÓGICA ENCUESTA =================
     function clearGroup(groupName) {
       state[groupName] = "";
       document.querySelectorAll(`[data-single="${groupName}"] .opt-btn`).forEach(b => b.classList.remove("selected"));
     }
 
-    // Selección única
     document.querySelectorAll("[data-single]").forEach(group => {
       const key = group.dataset.single;
       group.querySelectorAll(".opt-btn").forEach(btn => {
@@ -722,7 +905,6 @@
           state[key] = btn.dataset.value;
           group.closest(".card").classList.remove("error");
 
-          // Lógica Pregunta 1
           if (key === "entero") {
             const visitasBox = document.getElementById("visitasBox");
             const redesBox = document.getElementById("redesBox");
@@ -751,7 +933,6 @@
             }
           }
 
-          // Lógica Preguntas 2, 3 y 4: Excelente no pide "¿Por qué?"
           if (["alimentos", "bebidas", "servicio"].includes(key)) {
             const box = document.getElementById(`${key}_porque_box`);
             const input = document.getElementById(`${key}_porque`);
@@ -766,7 +947,7 @@
       });
     });
 
-    // Selección múltiple con exclusión mutua entre rangos y "Vine solo(a)"
+    // Selección múltiple excluyente con Vine solo(a)
     document.querySelectorAll("[data-multi]").forEach(group => {
       const key = group.dataset.multi;
       const buttons = Array.from(group.querySelectorAll(".opt-btn"));
@@ -786,12 +967,10 @@
               state[key] = [val];
             }
           } else {
-            // Si elige un rango, desactiva automáticamente "Vine solo(a)"
             if (soloBtn && soloBtn.classList.contains("selected")) {
               soloBtn.classList.remove("selected");
               state[key] = state[key].filter(item => item !== soloBtn.dataset.value);
             }
-
             btn.classList.toggle("selected");
             if (btn.classList.contains("selected")) {
               if (!state[key].includes(val)) state[key].push(val);
@@ -799,33 +978,17 @@
               state[key] = state[key].filter(item => item !== val);
             }
           }
-
           document.getElementById("edadesCard").classList.remove("error");
         });
       });
     });
 
-    // Quitar borde rojo al escribir en campos obligatorios del paso 2
     ["nombre", "fecha_nacimiento", "telefono"].forEach(id => {
-      document.getElementById(id).addEventListener("input", (e) => {
-        e.target.classList.remove("input-error");
-      });
+      document.getElementById(id).addEventListener("input", e => e.target.classList.remove("input-error"));
     });
-
-    // Navegación entre pasos
-    const step1 = document.getElementById("step1");
-    const step2 = document.getElementById("step2");
-    const stepThanks = document.getElementById("stepThanks");
-    const progressWrap = document.getElementById("progressWrap");
-    const progressFill = document.getElementById("progressFill");
-    const stepLabel = document.getElementById("stepLabel");
-    const stepPercent = document.getElementById("stepPercent");
-    const errorStep1 = document.getElementById("errorStep1");
-    const errorStep2 = document.getElementById("errorStep2");
 
     function validateStep1() {
       let valid = true;
-
       let q1Ok = !!state.entero;
       if (state.entero === "Ya nos había visitado") q1Ok = !!state.visitas;
       if (state.entero === "Redes Sociales/Radio") q1Ok = !!state.redes_detalle;
@@ -848,12 +1011,8 @@
 
       checks.forEach(c => {
         const card = document.querySelector(`[data-question="${c.q}"]`);
-        if (!c.ok) {
-          card.classList.add("error");
-          valid = false;
-        } else {
-          card.classList.remove("error");
-        }
+        card.classList.toggle("error", !c.ok);
+        if (!c.ok) valid = false;
       });
 
       errorStep1.style.display = valid ? "none" : "block";
@@ -862,10 +1021,8 @@
 
     function validateStep2() {
       let valid = true;
-      const reqIds = ["nombre", "fecha_nacimiento", "telefono"];
       let datosOk = true;
-
-      reqIds.forEach(id => {
+      ["nombre", "fecha_nacimiento", "telefono"].forEach(id => {
         const el = document.getElementById(id);
         if (el.value.trim() === "") {
           el.classList.add("input-error");
@@ -876,12 +1033,9 @@
         }
       });
 
-      const datosCard = document.getElementById("datosCard");
-      datosCard.classList.toggle("error", !datosOk);
-
-      const edadesCard = document.getElementById("edadesCard");
+      document.getElementById("datosCard").classList.toggle("error", !datosOk);
       const edadesOk = state.edades_acompanantes.length > 0;
-      edadesCard.classList.toggle("error", !edadesOk);
+      document.getElementById("edadesCard").classList.toggle("error", !edadesOk);
       if (!edadesOk) valid = false;
 
       errorStep2.style.display = valid ? "none" : "block";
@@ -911,7 +1065,7 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
 
-    // Envío del formulario
+    // ================= ENVÍO =================
     document.getElementById("surveyForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!validateStep2()) {
@@ -931,6 +1085,8 @@
       const payload = {
         fecha_registro: new Date().toISOString(),
         sucursal: currentBranch,
+        mesa: state.mesa,
+        mesero: state.mesero,
         como_se_entero: state.entero,
         como_se_entero_detalle: detalleEntero,
         visitas: state.visitas,
@@ -953,17 +1109,18 @@
       };
 
       try {
-        if (SCRIPT_URL) {
-          await fetch(SCRIPT_URL, {
-            method: "POST",
-            mode: "no-cors",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload)
-          });
-        } else {
-          console.log("Modo demo (sin SCRIPT_URL). Datos listos:", payload);
-        }
-        showThanksAndReset();
+        await fetch(SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        // Se queda fija en la pantalla de Gracias (sin reinicio automático)
+        step2.classList.remove("active");
+        progressWrap.style.display = "none";
+        stepThanks.classList.add("active");
+        window.scrollTo({ top: 0, behavior: "smooth" });
       } catch (err) {
         alert("Hubo un problema de conexión. Intenta de nuevo.");
         submitBtn.disabled = false;
@@ -971,45 +1128,71 @@
       }
     });
 
-    function showThanksAndReset() {
-      step2.classList.remove("active");
-      progressWrap.style.display = "none";
-      stepThanks.classList.add("active");
-      window.scrollTo({ top: 0, behavior: "smooth" });
+    // ================= CANDADO OCULTO (3 TOQUES EN LA ESTRELLA + PIN) =================
+    const secretTrigger = document.getElementById("secretResetTrigger");
+    const pinModal = document.getElementById("pinModal");
+    const resetPinInput = document.getElementById("resetPinInput");
+    const resetPinErr = document.getElementById("resetPinErr");
+    let tapCount = 0;
+    let tapTimer = null;
 
-      let sec = 4;
-      const cd = document.getElementById("countdown");
-      cd.textContent = sec;
-      const timer = setInterval(() => {
-        sec--;
-        cd.textContent = sec;
-        if (sec <= 0) {
-          clearInterval(timer);
-          resetAll();
-        }
-      }, 1000);
+    secretTrigger.addEventListener("click", () => {
+      tapCount++;
+      clearTimeout(tapTimer);
+      if (tapCount >= 3) {
+        tapCount = 0;
+        resetPinInput.value = "";
+        resetPinErr.style.display = "none";
+        pinModal.classList.add("open");
+        setTimeout(() => resetPinInput.focus(), 80);
+      } else {
+        tapTimer = setTimeout(() => { tapCount = 0; }, 1200);
+      }
+    });
+
+    document.getElementById("cancelPinBtn").addEventListener("click", () => {
+      pinModal.classList.remove("open");
+    });
+
+    function verifyResetPin() {
+      if (resetPinInput.value.trim() === STAFF_PIN) {
+        pinModal.classList.remove("open");
+        resetToStaffScreen();
+      } else {
+        resetPinErr.style.display = "block";
+        resetPinInput.value = "";
+        resetPinInput.focus();
+      }
     }
 
-    function resetAll() {
+    document.getElementById("confirmPinBtn").addEventListener("click", verifyResetPin);
+    resetPinInput.addEventListener("keydown", e => { if (e.key === "Enter") verifyResetPin(); });
+
+    function resetToStaffScreen() {
       document.getElementById("surveyForm").reset();
       Object.keys(state).forEach(k => state[k] = Array.isArray(state[k]) ? [] : "");
       document.querySelectorAll(".opt-btn.selected").forEach(b => b.classList.remove("selected"));
       document.querySelectorAll(".sub-box").forEach(b => b.classList.remove("visible"));
       document.querySelectorAll(".card.error").forEach(c => c.classList.remove("error"));
       document.querySelectorAll(".input-error").forEach(i => i.classList.remove("input-error"));
+      errorStaff.style.display = "none";
       errorStep1.style.display = "none";
       errorStep2.style.display = "none";
+      syncBranchUI();
 
       const submitBtn = document.getElementById("submitBtn");
       submitBtn.disabled = false;
       submitBtn.textContent = "Enviar Marcador";
 
       stepThanks.classList.remove("active");
-      progressWrap.style.display = "block";
-      progressFill.style.width = "50%";
-      stepLabel.textContent = "1er Tiempo — Califica tu experiencia";
-      stepPercent.textContent = "50%";
-      step1.classList.add("active");
+      step1.classList.remove("active");
+      step2.classList.remove("active");
+      progressWrap.style.display = "none";
+
+      bannerTitle.textContent = "CONTROL DE MESA (STAFF)";
+      bannerSub.textContent = "Configura mesa y mesero antes de entregar la tablet";
+      stepStaff.classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
   </script>
 </body>
