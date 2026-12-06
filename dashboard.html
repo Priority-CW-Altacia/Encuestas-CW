@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tablero Ejecutivo | CENTR☆L WINGS</title>
+  <link rel="icon" type="image/png" href="Icono_EstrellaCW_BCO.png" />
+  <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+
+  <style>
+    :root {
+      --bg-cream: #f2eee5;
+      --card-ivory: #fcfbf8;
+      --surface-soft: #f6f3eb;
+      --border: #d9d2c3;
+      --wimbledon: #00703c;
+      --wimbledon-dark: #00522b;
+      --green-vivid: #00a859;
+      --green-tint: #e6f2eb;
+      --gold: #c69c46;
+      --amber: #e09f1f;
+      --danger: #d63b3b;
+      --text: #1b241f;
+      --muted: #5d6962;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      background-color: var(--bg-cream);
+      background-image: url("data:image/svg+xml,%3Csvg width='260' height='260' viewBox='0 0 260 260' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%2300703c' stroke-opacity='0.055' stroke-width='1.5'%3E%3Crect x='10' y='10' width='240' height='240' rx='8' stroke-dasharray='6 6'/%3E%3Ccircle cx='130' cy='130' r='34'/%3E%3Cline x1='10' y1='130' x2='250' y2='130'/%3E%3C/g%3E%3C/svg%3E");
+      min-height: 100vh;
+    }
+
+    /* ================= PIN OVERLAY ================= */
+    .pin-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(16, 26, 20, 0.92);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 20px;
+    }
+    .pin-overlay.hidden { display: none; }
+
+    .pin-box {
+      background: var(--card-ivory);
+      border: 2px solid var(--gold);
+      border-radius: 16px;
+      padding: 30px 26px;
+      width: 100%;
+      max-width: 360px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+    }
+    .pin-logo-wrap {
+      background: var(--wimbledon);
+      padding: 12px 18px;
+      border-radius: 10px;
+      display: inline-block;
+      margin-bottom: 16px;
+    }
+    .pin-logo-wrap img {
+      height: 30px;
+      display: block;
+    }
+    .pin-box h2 {
+      margin: 0 0 6px;
+      font-size: 1.25rem;
+      color: var(--wimbledon);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .pin-box p {
+      margin: 0 0 18px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    .pin-input {
+      width: 100%;
+      padding: 12px;
+      font-size: 1.5rem;
+      letter-spacing: 10px;
+      text-align: center;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      font-weight: 800;
+      outline: none;
+      margin-bottom: 12px;
+    }
+    .pin-input:focus { border-color: var(--wimbledon); }
+    .pin-btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: var(--wimbledon);
+      color: #fff;
+      font-size: 0.96rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .pin-err {
+      color: var(--danger);
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-top: 10px;
+      min-height: 18px;
+    }
+
+    /* ================= LAYOUT ================= */
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 18px 20px 50px;
+    }
+
+    /* Header */
+    .topbar {
+      background: var(--wimbledon);
+      color: #fff;
+      border-radius: 14px;
+      padding: 14px 22px;
+      border-bottom: 4px solid var(--gold);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 16px;
+      box-shadow: 0 6px 18px rgba(0, 82, 43, 0.2);
+    }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .topbar-left img { height: 34px; display: block; }
+    .topbar-title {
+      border-left: 1px solid rgba(255,255,255,0.3);
+      padding-left: 16px;
+    }
+    .topbar-title h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    .topbar-title span {
+      font-size: 0.8rem;
+      color: #dcf2e5;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .top-btn {
+      background: rgba(255,255,255,0.14);
+      border: 1.5px solid rgba(255,255,255,0.45);
+      color: #fff;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .top-btn:hover { background: rgba(255,255,255,0.26); }
+    .top-btn.active-demo {
+      background: var(--gold);
+      border-color: #fff;
+      color: #1b241f;
+    }
+
+    /* Barra de filtros */
+    .filters-card {
+      background: var(--card-ivory);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: flex-end;
+      box-shadow: 0 3px 10px rgba(27, 36, 31, 0.04);
+    }
+
+    .filter-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 140px;
+    }
+    .filter-group label {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--muted);
+      letter-spacing: 0.5px;
+    }
+    .filter-group select,
+    .filter-group input[type="date"] {
+      padding: 8px 10px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      outline: none;
+    }
+    .filter-group select:focus,
+    .filter-group input[type="date"]:focus {
+      border-color: var(--wimbledon);
+    }
+
+    .quick-dates {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .qdate-btn {
+      padding: 8px 11px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .qdate-btn.active {
+      background: var(--wimbledon);
+      border-color: var(--wimbledon-dark);
+      color: #fff;
+    }
+
+    /* KPIs */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .kpi-card {
+      background: var(--card-ivory);
+      border: 1.5px solid var(--border);
+      border-left: 5px solid var(--wimbledon);
+      border-radius: 12px;
+      padding: 16px 18px;
+      box-shadow: 0 3px 10px rgba(27, 36, 31, 0.04);
+    }
+    .kpi-card.gold { border-left-color: var(--gold); }
+    .kpi-label {
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--muted);
+      letter-spacing: 0.5px;
+    }
+    .kpi-value {
+      font-size: 2.1rem;
+      font-weight: 900;
+      color: var(--wimbledon);
+      margin: 4px 0 2px;
+      line-height: 1.1;
+    }
+    .kpi-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* Gráficas */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .chart-card {
+      background: var(--card-ivory);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      box-shadow: 0 3px 10px rgba(27, 36, 31, 0.04);
+    }
+    .chart-card.wide { grid-column: 1 / -1; }
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 8px;
+    }
+    .chart-header h3 {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--text);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .chart-header span {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* Muro de comentarios y promos */
+    .wall-card {
+      background: var(--card-ivory);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: 0 3px 10px rgba(27, 36, 31, 0.04);
+    }
+    .wall-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      border-bottom: 1.5px solid var(--border);
+      padding-bottom: 12px;
+    }
+    .tab-btn {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--wimbledon);
+      border-color: var(--wimbledon-dark);
+      color: #fff;
+    }
+
+    .feed-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 12px;
+      max-height: 420px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .feed-item {
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .feed-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 6px;
+      gap: 6px;
+    }
+    .badge {
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+    .badge.green { background: var(--green-tint); color: var(--wimbledon); }
+    .badge.amber { background: #fdf3dc; color: #9c6b08; }
+    .badge.red { background: #fde8e8; color: var(--danger); }
+    .feed-text {
+      margin: 0;
+      font-size: 0.9rem;
+      line-height: 1.4;
+      color: var(--text);
+    }
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 28px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    @media (max-width: 960px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .charts-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 540px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+      .topbar-title { border-left: none; padding-left: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- PANTALLA DE PIN -->
+  <div class="pin-overlay" id="pinOverlay">
+    <div class="pin-box">
+      <div class="pin-logo-wrap">
+        <img src="CW_BCO_HORIZONTAL.png" alt="CENTR☆L WINGS" onerror="this.outerHTML='<strong style=color:#fff>CENTR☆L WINGS</strong>'" />
+      </div>
+      <h2>Tablero de Gerencia</h2>
+      <p>Ingresa tu PIN de acceso para ver las métricas</p>
+      <input type="password" id="pinInput" class="pin-input" maxlength="6" placeholder="••••" inputmode="numeric" />
+      <button type="button" class="pin-btn" id="pinSubmit">Entrar al Tablero</button>
+      <div class="pin-err" id="pinErr"></div>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- ENCABEZADO -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <img src="CW_BCO_HORIZONTAL.png" alt="CENTR☆L WINGS" onerror="this.outerHTML='<strong style=font-size:1.3rem>CENTR☆L WINGS</strong>'" />
+        <div class="topbar-title">
+          <h1>Tablero Marcador Final</h1>
+          <span id="statusText">Conectando con Google Sheets...</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="top-btn" id="demoToggleBtn">Probar Modo Demo</button>
+        <button type="button" class="top-btn" id="refreshBtn">↻ Actualizar</button>
+        <button type="button" class="top-btn" id="lockBtn">🔒 Bloquear</button>
+      </div>
+    </header>
+
+    <!-- FILTROS -->
+    <section class="filters-card">
+      <div class="filter-group">
+        <label>Rango Rápido</label>
+        <div class="quick-dates">
+          <button type="button" class="qdate-btn" data-range="today">Hoy</button>
+          <button type="button" class="qdate-btn" data-range="7">7 días</button>
+          <button type="button" class="qdate-btn" data-range="30">30 días</button>
+          <button type="button" class="qdate-btn active" data-range="all">Todo</button>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <label>Desde</label>
+        <input type="date" id="dateFrom" />
+      </div>
+
+      <div class="filter-group">
+        <label>Hasta</label>
+        <input type="date" id="dateTo" />
+      </div>
+
+      <div class="filter-group">
+        <label>Sucursal</label>
+        <select id="filterBranch">
+          <option value="ALL">Todas las sucursales</option>
+          <option value="ALTACIA">ALTACIA</option>
+          <option value="CENTROMAX">CENTROMAX</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label>Tipo de Respuesta</label>
+        <select id="filterRating">
+          <option value="ALL">Todas las calificaciones</option>
+          <option value="EXCELLENT">Solo Excelencia (Todo Excelente)</option>
+          <option value="ALERTS">Solo Alertas (Regular o Malo)</option>
+          <option value="NO_REC">No recomienda / Tal vez</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label>¿Cómo se enteró?</label>
+        <select id="filterChannel">
+          <option value="ALL">Todos los canales</option>
+          <option value="Ya nos había visitado">Ya nos había visitado</option>
+          <option value="Redes Sociales/Radio">Redes Sociales / Radio</option>
+          <option value="Recomendación">Recomendación</option>
+          <option value="Otra sucursal">Otra sucursal</option>
+          <option value="Pasando por la plaza">Pasando por la plaza</option>
+          <option value="Otra">Otra</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- TARJETAS KPI -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Encuestas</div>
+        <div class="kpi-value" id="kpiTotal">0</div>
+        <div class="kpi-sub" id="kpiTotalSub">En el rango seleccionado</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Índice de Excelencia</div>
+        <div class="kpi-value" id="kpiExcelencia">0%</div>
+        <div class="kpi-sub">Alimentos, Bebidas y Servicio</div>
+      </div>
+      <div class="kpi-card gold">
+        <div class="kpi-label">Sí nos Recomiendan</div>
+        <div class="kpi-value" id="kpiRecomienda">0%</div>
+        <div class="kpi-sub">Definitivamente + Probablemente sí</div>
+      </div>
+      <div class="kpi-card gold">
+        <div class="kpi-label">Clientes Recurrentes</div>
+        <div class="kpi-value" id="kpiRecurrentes">0%</div>
+        <div class="kpi-sub">Ya nos habían visitado antes</div>
+      </div>
+    </section>
+
+    <!-- GRÁFICAS -->
+    <section class="charts-grid">
+      <div class="chart-card">
+        <div class="chart-header">
+          <h3>Alimentos vs Bebidas vs Servicio</h3>
+          <span>Conteo por calificación</span>
+        </div>
+        <div id="chartRatings"></div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-header">
+          <h3>¿Cómo se enteraron?</h3>
+          <span>Origen de visitas</span>
+        </div>
+        <div id="chartChannels"></div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-header">
+          <h3>Desglose Redes Sociales / Radio</h3>
+          <span>TikTok, FB, IG, Foodie y Radio</span>
+        </div>
+        <div id="chartSocial"></div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-header">
+          <h3>¿Recomendarían Central Wings?</h3>
+          <span>Nivel de lealtad</span>
+        </div>
+        <div id="chartRecommend"></div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-header">
+          <h3>Rango de Edad de Acompañantes</h3>
+          <span>Perfil del grupo en mesa</span>
+        </div>
+        <div id="chartAges"></div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-header">
+          <h3>Evolución de Encuestas por Día</h3>
+          <span>Volumen diario en el periodo</span>
+        </div>
+        <div id="chartTrend"></div>
+      </div>
+    </section>
+
+    <!-- MURO DE VOZ DEL CLIENTE -->
+    <section class="wall-card">
+      <div class="chart-header" style="margin-bottom: 12px;">
+        <h3>Voz del Cliente (Respuestas abiertas)</h3>
+        <span id="wallCount">0 registros</span>
+      </div>
+      <div class="wall-tabs">
+        <button type="button" class="tab-btn active" data-tab="promos">Promos y Cambios Sugeridos</button>
+        <button type="button" class="tab-btn" data-tab="motivos">Motivos (Alimentos / Bebidas / Servicio)</button>
+        <button type="button" class="tab-btn" data-tab="generales">Comentarios Generales</button>
+      </div>
+      <div class="feed-list" id="feedList"></div>
+    </section>
+  </div>
+
+  <script>
+    // ============================================================
+    // 1. CONFIGURACIÓN — PEGA AQUÍ TU MISMA URL DE GOOGLE APPS SCRIPT
+    // ============================================================
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyLSkVuisTmbwT-_ZyFmH9FwbHzzRlak49E2FpQdiojAlzIUDh5orfu9bjIHwkNrKWq/exec";
+    const DASHBOARD_PIN = "2026"; // Cambia tu PIN aquí si quieres
+
+    // ================= PIN LOGIC =================
+    const pinOverlay = document.getElementById("pinOverlay");
+    const pinInput = document.getElementById("pinInput");
+    const pinErr = document.getElementById("pinErr");
+
+    if (sessionStorage.getItem("cw_dash_auth") === "1") {
+      pinOverlay.classList.add("hidden");
+    }
+
+    function checkPin() {
+      if (pinInput.value.trim() === DASHBOARD_PIN) {
+        sessionStorage.setItem("cw_dash_auth", "1");
+        pinOverlay.classList.add("hidden");
+        pinInput.value = "";
+        pinErr.textContent = "";
+      } else {
+        pinErr.textContent = "PIN incorrecto. Intenta de nuevo.";
+        pinInput.value = "";
+        pinInput.focus();
+      }
+    }
+
+    document.getElementById("pinSubmit").addEventListener("click", checkPin);
+    pinInput.addEventListener("keydown", e => { if (e.key === "Enter") checkPin(); });
+    document.getElementById("lockBtn").addEventListener("click", () => {
+      sessionStorage.removeItem("cw_dash_auth");
+      pinOverlay.classList.remove("hidden");
+      pinInput.focus();
+    });
+
+    // ================= DATA & STATE =================
+    let liveData = [];
+    let demoMode = false;
+    let currentTab = "promos";
+
+    // Instancias de ApexCharts
+    let chartRatings, chartChannels, chartSocial, chartRecommend, chartAges, chartTrend;
+
+    const commonAnim = {
+      enabled: true,
+      easing: "easeinout",
+      speed: 750,
+      dynamicAnimation: { enabled: true, speed: 550 }
+    };
+
+    function initCharts() {
+      // 1. Calificaciones agrupadas
+      chartRatings = new ApexCharts(document.querySelector("#chartRatings"), {
+        chart: { type: "bar", height: 290, toolbar: { show: false }, animations: commonAnim, fontFamily: "inherit" },
+        plotOptions: { bar: { borderRadius: 6, columnWidth: "62%" } },
+        colors: ["#00703c", "#4caf50", "#e09f1f", "#d63b3b"],
+        dataLabels: { enabled: true, style: { fontSize: "11px" } },
+        xaxis: { categories: ["Alimentos", "Bebidas", "Servicio"] },
+        legend: { position: "top" },
+        series: [
+          { name: "Excelente", data: [0, 0, 0] },
+          { name: "Bueno", data: [0, 0, 0] },
+          { name: "Regular", data: [0, 0, 0] },
+          { name: "Malo", data: [0, 0, 0] }
+        ]
+      });
+      chartRatings.render();
+
+      // 2. Canales (Barras horizontales)
+      chartChannels = new ApexCharts(document.querySelector("#chartChannels"), {
+        chart: { type: "bar", height: 290, toolbar: { show: false }, animations: commonAnim, fontFamily: "inherit" },
+        plotOptions: { bar: { horizontal: true, borderRadius: 6, distributed: true } },
+        colors: ["#00703c", "#009952", "#c69c46", "#2e7d32", "#5d6962", "#8d9991"],
+        legend: { show: false },
+        dataLabels: { enabled: true },
+        xaxis: { categories: [] },
+        series: [{ name: "Clientes", data: [] }]
+      });
+      chartChannels.render();
+
+      // 3. Desglose Redes / Radio
+      chartSocial = new ApexCharts(document.querySelector("#chartSocial"), {
+        chart: { type: "bar", height: 270, toolbar: { show: false }, animations: commonAnim, fontFamily: "inherit" },
+        plotOptions: { bar: { borderRadius: 6, columnWidth: "52%", distributed: true } },
+        colors: ["#111111", "#1877f2", "#e1306c", "#c69c46", "#00703c"],
+        legend: { show: false },
+        dataLabels: { enabled: true },
+        xaxis: { categories: ["TikTok", "Facebook", "Instagram", "Foodie", "Radio"] },
+        series: [{ name: "Menciones", data: [0, 0, 0, 0, 0] }]
+      });
+      chartSocial.render();
+
+      // 4. Recomendaría (Dona)
+      chartRecommend = new ApexCharts(document.querySelector("#chartRecommend"), {
+        chart: { type: "donut", height: 270, animations: commonAnim, fontFamily: "inherit" },
+        labels: ["Definitivamente sí", "Probablemente sí", "Tal vez", "No"],
+        colors: ["#00703c", "#4caf50", "#e09f1f", "#d63b3b"],
+        legend: { position: "bottom" },
+        plotOptions: { pie: { donut: { size: "62%", labels: { show: true, total: { show: true, label: "Total" } } } } },
+        series: [0, 0, 0, 0]
+      });
+      chartRecommend.render();
+
+      // 5. Edades acompañantes
+      chartAges = new ApexCharts(document.querySelector("#chartAges"), {
+        chart: { type: "bar", height: 270, toolbar: { show: false }, animations: commonAnim, fontFamily: "inherit" },
+        plotOptions: { bar: { borderRadius: 6, columnWidth: "56%" } },
+        colors: ["#00703c"],
+        dataLabels: { enabled: true },
+        xaxis: {
+          categories: ["<12", "12-17", "18-25", "26-35", "36-45", "46-59", "60+", "Solo(a)"]
+        },
+        series: [{ name: "Mesas", data: [0, 0, 0, 0, 0, 0, 0, 0] }]
+      });
+      chartAges.render();
+
+      // 6. Tendencia diaria
+      chartTrend = new ApexCharts(document.querySelector("#chartTrend"), {
+        chart: { type: "area", height: 270, toolbar: { show: false }, animations: commonAnim, fontFamily: "inherit" },
+        colors: ["#00703c"],
+        stroke: { curve: "smooth", width: 3 },
+        fill: { type: "gradient", gradient: { shadeIntensity: 1, opacityFrom: 0.4, opacityTo: 0.05 } },
+        dataLabels: { enabled: true },
+        xaxis: { categories: [] },
+        series: [{ name: "Encuestas", data: [] }]
+      });
+      chartTrend.render();
+    }
+
+    // ================= CARGA DE DATOS =================
+    async function loadLiveData() {
+      const status = document.getElementById("statusText");
+      if (!SCRIPT_URL) {
+        status.textContent = "Sin SCRIPT_URL — Activando Modo Demo automáticamente";
+        demoMode = true;
+        document.getElementById("demoToggleBtn").classList.add("active-demo");
+        document.getElementById("demoToggleBtn").textContent = "Modo Demo (Activo)";
+        renderDashboard();
+        return;
+      }
+
+      status.textContent = "Sincronizando datos en vivo...";
+      try {
+        const res = await fetch(SCRIPT_URL);
+        const json = await res.json();
+        liveData = Array.isArray(json) ? json : [];
+        status.textContent = `En vivo · ${liveData.length} encuestas totales · Actualizado ${new Date().toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" })}`;
+        renderDashboard();
+      } catch (err) {
+        status.textContent = "Error al leer Sheets (revisa permisos de Apps Script)";
+        console.error(err);
+      }
+    }
+
+    // Generador de datos Demo realistas para probar animaciones
+    function getDemoData() {
+      const branches = ["ALTACIA", "CENTROMAX"];
+      const channels = ["Pasando por la plaza", "Redes Sociales/Radio", "Ya nos había visitado", "Recomendación", "Otra sucursal"];
+      const socials = ["TikTok", "Facebook", "Instagram", "Foodie", "Radio"];
+      const ratings = ["Excelente", "Excelente", "Excelente", "Bueno", "Bueno", "Regular", "Malo"];
+      const recs = ["Definitivamente sí", "Definitivamente sí", "Probablemente sí", "Tal vez", "No"];
+      const ages = ["Menores de 12", "12 a 17 años", "18 a 25 años", "26 a 35 años", "36 a 45 años", "46 a 59 años", "60 años o más", "Vine solo(a)"];
+      const promos = [
+        "2x1 en boneless los miércoles",
+        "Combo familiar con papas y tarros",
+        "Más variedad de salsas picantes",
+        "Descuento en cumpleaños con INE",
+        "Tarros al 2x1 en partidos de Liga MX",
+        "Hacer más grandes las porciones de aderezo"
+      ];
+      const reasons = [
+        "Tardó un poco la orden por partido lleno",
+        "Muy buen sabor pero llegaron tibias",
+        "El mesero súper atento, todo rápido",
+        "Faltó hielo en las bebidas",
+        "Todo excelente, el ambiente está muy chido"
+      ];
+
+      const arr = [];
+      const now = new Date();
+      for (let i = 0; i < 42; i++) {
+        const d = new Date(now);
+        d.setDate(now.getDate() - (i % 14));
+        const ch = channels[i % channels.length];
+        arr.push({
+          "Fecha Registro": d.toISOString(),
+          "Sucursal": branches[i % 2],
+          "Como se entero": ch,
+          "Detalle entero": ch === "Redes Sociales/Radio" ? socials[i % socials.length] : "",
+          "Visitas": ch === "Ya nos había visitado" ? "3 a 5 visitas" : "",
+          "Alimentos": ratings[(i * 3) % ratings.length],
+          "Alimentos Por que": ratings[(i * 3) % ratings.length] === "Excelente" ? "" : reasons[i % reasons.length],
+          "Bebidas": ratings[(i * 5) % ratings.length],
+          "Bebidas Por que": ratings[(i * 5) % ratings.length] === "Excelente" ? "" : reasons[(i + 1) % reasons.length],
+          "Servicio": ratings[(i * 2) % ratings.length],
+          "Servicio Por que": ratings[(i * 2) % ratings.length] === "Excelente" ? "" : reasons[(i + 2) % reasons.length],
+          "Promo o Cambio": promos[i % promos.length],
+          "Recomienda": recs[i % recs.length],
+          "Recomienda Por que": reasons[(i + 3) % reasons.length],
+          "Nombre": `Cliente Demo ${i + 1}`,
+          "Edades Acompanantes": ages[i % ages.length],
+          "Comentario General": i % 3 === 0 ? "Sigan pasando las peleas de UFC con buen audio." : ""
+        });
+      }
+      return arr;
+    }
+
+    // ================= FILTRADO =================
+    function parseDateSafe(val) {
+      if (!val) return null;
+      const d = new Date(val);
+      return isNaN(d.getTime()) ? null : d;
+    }
+
+    function getFilteredData() {
+      const source = demoMode ? getDemoData() : liveData;
+      const fromVal = document.getElementById("dateFrom").value;
+      const toVal = document.getElementById("dateTo").value;
+      const branchVal = document.getElementById("filterBranch").value;
+      const ratingVal = document.getElementById("filterRating").value;
+      const channelVal = document.getElementById("filterChannel").value;
+
+      const fromDate = fromVal ? new Date(fromVal + "T00:00:00") : null;
+      const toDate = toVal ? new Date(toVal + "T23:59:59") : null;
+
+      return source.filter(row => {
+        const d = parseDateSafe(row["Fecha Registro"]);
+        if (fromDate && d && d < fromDate) return false;
+        if (toDate && d && d > toDate) return false;
+
+        if (branchVal !== "ALL" && (row["Sucursal"] || "").toUpperCase() !== branchVal) return false;
+        if (channelVal !== "ALL" && row["Como se entero"] !== channelVal) return false;
+
+        const a = row["Alimentos"], b = row["Bebidas"], s = row["Servicio"], r = row["Recomienda"];
+        if (ratingVal === "EXCELLENT") {
+          if (!(a === "Excelente" && b === "Excelente" && s === "Excelente")) return false;
+        } else if (ratingVal === "ALERTS") {
+          const isBad = v => v === "Regular" || v === "Malo";
+          if (!(isBad(a) || isBad(b) || isBad(s))) return false;
+        } else if (ratingVal === "NO_REC") {
+          if (!(r === "No" || r === "Tal vez")) return false;
+        }
+
+        return true;
+      });
+    }
+
+    // Animación suave de números en KPIs
+    function animateValue(el, end, suffix = "") {
+      const start = parseInt(el.dataset.val || "0", 10);
+      el.dataset.val = end;
+      const duration = 450;
+      const startTime = performance.now();
+
+      function tick(now) {
+        const progress = Math.min((now - startTime) / duration, 1);
+        const current = Math.round(start + (end - start) * progress);
+        el.textContent = current + suffix;
+        if (progress < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    // ================= RENDER PRINCIPAL =================
+    function renderDashboard() {
+      const rows = getFilteredData();
+      const total = rows.length;
+
+      // KPIs
+      let excCount = 0;
+      let totalRatings = 0;
+      let recPos = 0;
+      let recurrent = 0;
+
+      rows.forEach(r => {
+        ["Alimentos", "Bebidas", "Servicio"].forEach(k => {
+          if (r[k]) {
+            totalRatings++;
+            if (r[k] === "Excelente") excCount++;
+          }
+        });
+        if (r["Recomienda"] === "Definitivamente sí" || r["Recomienda"] === "Probablemente sí") recPos++;
+        if (r["Como se entero"] === "Ya nos había visitado") recurrent++;
+      });
+
+      const pctExc = totalRatings ? Math.round((excCount / totalRatings) * 100) : 0;
+      const pctRec = total ? Math.round((recPos / total) * 100) : 0;
+      const pctRecurrent = total ? Math.round((recurrent / total) * 100) : 0;
+
+      animateValue(document.getElementById("kpiTotal"), total);
+      animateValue(document.getElementById("kpiExcelencia"), pctExc, "%");
+      animateValue(document.getElementById("kpiRecomienda"), pctRec, "%");
+      animateValue(document.getElementById("kpiRecurrentes"), pctRecurrent, "%");
+
+      // 1. Gráfica Calificaciones
+      const countBy = (field, val) => rows.filter(r => r[field] === val).length;
+      chartRatings.updateSeries([
+        { name: "Excelente", data: [countBy("Alimentos", "Excelente"), countBy("Bebidas", "Excelente"), countBy("Servicio", "Excelente")] },
+        { name: "Bueno", data: [countBy("Alimentos", "Bueno"), countBy("Bebidas", "Bueno"), countBy("Servicio", "Bueno")] },
+        { name: "Regular", data: [countBy("Alimentos", "Regular"), countBy("Bebidas", "Regular"), countBy("Servicio", "Regular")] },
+        { name: "Malo", data: [countBy("Alimentos", "Malo"), countBy("Bebidas", "Malo"), countBy("Servicio", "Malo")] }
+      ]);
+
+      // 2. Canales
+      const chMap = {};
+      rows.forEach(r => {
+        const key = r["Como se entero"] || "Sin dato";
+        chMap[key] = (chMap[key] || 0) + 1;
+      });
+      const chEntries = Object.entries(chMap).sort((a, b) => b[1] - a[1]);
+      chartChannels.updateOptions({ xaxis: { categories: chEntries.map(e => e[0]) } });
+      chartChannels.updateSeries([{ name: "Clientes", data: chEntries.map(e => e[1]) }]);
+
+      // 3. Redes Sociales / Radio
+      const socialKeys = ["TikTok", "Facebook", "Instagram", "Foodie", "Radio"];
+      const socialCounts = socialKeys.map(k =>
+        rows.filter(r => r["Como se entero"] === "Redes Sociales/Radio" && r["Detalle entero"] === k).length
+      );
+      chartSocial.updateSeries([{ name: "Menciones", data: socialCounts }]);
+
+      // 4. Recomienda
+      const recKeys = ["Definitivamente sí", "Probablemente sí", "Tal vez", "No"];
+      chartRecommend.updateSeries(recKeys.map(k => countBy("Recomienda", k)));
+
+      // 5. Edades acompañantes
+      const ageKeys = [
+        "Menores de 12", "12 a 17 años", "18 a 25 años", "26 a 35 años",
+        "36 a 45 años", "46 a 59 años", "60 años o más", "Vine solo(a)"
+      ];
+      const ageCounts = ageKeys.map(k =>
+        rows.filter(r => (r["Edades Acompanantes"] || "").includes(k)).length
+      );
+      chartAges.updateSeries([{ name: "Mesas", data: ageCounts }]);
+
+      // 6. Tendencia diaria
+      const dayMap = {};
+      rows.forEach(r => {
+        const d = parseDateSafe(r["Fecha Registro"]);
+        if (!d) return;
+        const key = d.toISOString().slice(0, 10);
+        dayMap[key] = (dayMap[key] || 0) + 1;
+      });
+      const sortedDays = Object.keys(dayMap).sort();
+      chartTrend.updateOptions({
+        xaxis: { categories: sortedDays.map(d => d.slice(5).replace("-", "/")) }
+      });
+      chartTrend.updateSeries([{ name: "Encuestas", data: sortedDays.map(d => dayMap[d]) }]);
+
+      // Muro de comentarios
+      renderWall(rows);
+    }
+
+    function renderWall(rows) {
+      const feed = document.getElementById("feedList");
+      const items = [];
+
+      rows.slice().reverse().forEach(r => {
+        const d = parseDateSafe(r["Fecha Registro"]);
+        const dateStr = d ? d.toLocaleDateString("es-MX", { day: "2-digit", month: "short" }) : "";
+        const branch = r["Sucursal"] || "CW";
+
+        if (currentTab === "promos" && r["Promo o Cambio"]) {
+          items.push({ dateStr, branch, tag: "Promo / Cambio", tone: "green", text: r["Promo o Cambio"] });
+        } else if (currentTab === "motivos") {
+          [
+            { k: "Alimentos", pq: "Alimentos Por que" },
+            { k: "Bebidas", pq: "Bebidas Por que" },
+            { k: "Servicio", pq: "Servicio Por que" },
+            { k: "Recomienda", pq: "Recomienda Por que" }
+          ].forEach(m => {
+            if (r[m.pq]) {
+              const val = r[m.k] || "";
+              const tone = (val === "Malo" || val === "No") ? "red" : (val === "Regular" || val === "Tal vez" ? "amber" : "green");
+              items.push({ dateStr, branch, tag: `${m.k}: ${val}`, tone, text: r[m.pq] });
+            }
+          });
+        } else if (currentTab === "generales" && r["Comentario General"]) {
+          items.push({ dateStr, branch, tag: r["Nombre"] || "Cliente", tone: "green", text: r["Comentario General"] });
+        }
+      });
+
+      document.getElementById("wallCount").textContent = `${items.length} registros`;
+
+      if (items.length === 0) {
+        feed.innerHTML = `<div class="empty-state">No hay respuestas en esta pestaña con los filtros actuales.</div>`;
+        return;
+      }
+
+      feed.innerHTML = items.map(it => `
+        <div class="feed-item">
+          <div class="feed-meta">
+            <span>${it.branch} · ${it.dateStr}</span>
+            <span class="badge ${it.tone}">${it.tag}</span>
+          </div>
+          <p class="feed-text">${it.text}</p>
+        </div>
+      `).join("");
+    }
+
+    // ================= EVENTOS DE FILTROS =================
+    document.querySelectorAll(".qdate-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".qdate-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+
+        const range = btn.dataset.range;
+        const fromEl = document.getElementById("dateFrom");
+        const toEl = document.getElementById("dateTo");
+        const today = new Date();
+        const fmt = d => d.toISOString().slice(0, 10);
+
+        if (range === "all") {
+          fromEl.value = "";
+          toEl.value = "";
+        } else if (range === "today") {
+          fromEl.value = fmt(today);
+          toEl.value = fmt(today);
+        } else {
+          const past = new Date(today);
+          past.setDate(today.getDate() - parseInt(range, 10));
+          fromEl.value = fmt(past);
+          toEl.value = fmt(today);
+        }
+        renderDashboard();
+      });
+    });
+
+    ["dateFrom", "dateTo", "filterBranch", "filterRating", "filterChannel"].forEach(id => {
+      document.getElementById(id).addEventListener("change", () => {
+        if (id === "dateFrom" || id === "dateTo") {
+          document.querySelectorAll(".qdate-btn").forEach(b => b.classList.remove("active"));
+        }
+        renderDashboard();
+      });
+    });
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentTab = btn.dataset.tab;
+        renderWall(getFilteredData());
+      });
+    });
+
+    document.getElementById("refreshBtn").addEventListener("click", () => {
+      if (demoMode) renderDashboard();
+      else loadLiveData();
+    });
+
+    document.getElementById("demoToggleBtn").addEventListener("click", (e) => {
+      demoMode = !demoMode;
+      e.target.classList.toggle("active-demo", demoMode);
+      e.target.textContent = demoMode ? "Modo Demo (Activo)" : "Probar Modo Demo";
+      document.getElementById("statusText").textContent = demoMode
+        ? "Modo Demo activo (42 encuestas simuladas)"
+        : `En vivo · ${liveData.length} encuestas totales`;
+      renderDashboard();
+    });
+
+    // Arrancar
+    initCharts();
+    loadLiveData();
+  </script>
+</body>
+</html>
