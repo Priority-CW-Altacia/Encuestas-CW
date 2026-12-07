@@ -128,23 +128,49 @@
     .top-btn:hover { background: rgba(255, 255, 255, 0.24); }
     .top-btn.active-demo { background: var(--gold); border-color: #fff; color: #ffffff; }
 
-    /* Filtros */
+    /* ================= FILTROS ================= */
     .filters-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 15px 16px;
+      padding: 16px 18px;
       margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .filter-row {
       display: flex;
       flex-wrap: wrap;
       gap: 12px;
       align-items: flex-end;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
     }
-    .filter-group { display: flex; flex-direction: column; gap: 5px; min-width: 130px; flex: 1 1 135px; }
-    .filter-group.dates-quick { flex: 0 0 auto; }
+
+    .filter-row.divider {
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .filter-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 135px;
+      flex: 1 1 140px;
+    }
+    .filter-group.auto-width { flex: 0 0 auto; }
     .filter-group.search-box { flex: 1.6 1 220px; }
-    .filter-group label { font-size: 0.7rem; font-weight: 800; text-transform: uppercase; color: var(--muted); letter-spacing: 0.6px; }
+
+    .filter-group label {
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--muted);
+      letter-spacing: 0.6px;
+    }
+
     .filter-group select,
     .filter-group input {
       padding: 8px 10px;
@@ -159,18 +185,53 @@
     }
     .filter-group select:focus, .filter-group input:focus { border-color: var(--wimbledon); background: #fff; }
 
-    .quick-dates { display: flex; gap: 6px; flex-wrap: wrap; }
-    .qdate-btn {
-      padding: 8px 11px;
+    .btn-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      padding: 8px 13px;
       border: 1.5px solid var(--border);
       background: var(--surface-2);
       color: var(--muted);
       border-radius: 8px;
       font-size: 0.78rem;
-      font-weight: 700;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
       cursor: pointer;
+      transition: all 0.14s ease;
     }
-    .qdate-btn.active { background: var(--wimbledon); border-color: var(--wimbledon-dark); color: #ffffff; }
+    .pill-btn:hover { border-color: var(--wimbledon); color: var(--text); }
+    .pill-btn.active {
+      background: var(--wimbledon);
+      border-color: var(--wimbledon-dark);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 112, 60, 0.2);
+    }
+
+    .date-picker-slot {
+      display: none;
+      align-items: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .date-picker-slot.visible { display: flex; }
+
+    .week-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 8px 12px;
+      background: var(--green-soft);
+      border: 1px solid rgba(0, 112, 60, 0.25);
+      color: var(--wimbledon);
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
 
     /* KPIs */
     .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 16px; }
@@ -263,12 +324,7 @@
       margin-bottom: 7px;
       gap: 6px;
     }
-    .staff-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-      margin-bottom: 8px;
-    }
+    .staff-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
     .staff-pill {
       display: inline-flex;
       align-items: center;
@@ -370,12 +426,7 @@
       cursor: pointer;
       flex-shrink: 0;
     }
-    .cm-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
+    .cm-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
     .cm-btn {
       display: inline-flex;
       align-items: center;
@@ -432,6 +483,7 @@
       .topbar-title h1 { font-size: 1.02rem; }
       .topbar-actions { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
       .top-btn { padding: 8px 6px; font-size: 0.72rem; text-align: center; }
+      .pill-btn { padding: 7px 10px; font-size: 0.74rem; }
     }
     @media (max-width: 480px) {
       .kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
@@ -497,73 +549,110 @@
       </div>
     </header>
 
-    <!-- FILTROS AVANZADOS -->
+    <!-- FILTROS EN CASCADA -->
     <section class="filters-card">
-      <div class="filter-group dates-quick">
-        <label>Rango Rápido</label>
-        <div class="quick-dates">
-          <button type="button" class="qdate-btn" data-range="today">Hoy</button>
-          <button type="button" class="qdate-btn" data-range="7">7 días</button>
-          <button type="button" class="qdate-btn" data-range="30">30 días</button>
-          <button type="button" class="qdate-btn active" data-range="all">Todo</button>
+      <!-- 1. SUCURSALES (HASTA ARRIBA) -->
+      <div class="filter-row">
+        <div class="filter-group auto-width">
+          <label>Sucursal</label>
+          <div class="btn-group" id="branchButtons">
+            <button type="button" class="pill-btn" data-branch="ALTACIA">ALTACIA</button>
+            <button type="button" class="pill-btn" data-branch="CENTROMAX">CENTROMAX</button>
+            <button type="button" class="pill-btn" data-branch="GALERIAS">GALERÍAS</button>
+            <button type="button" class="pill-btn active" data-branch="ALL">TODAS</button>
+          </div>
         </div>
       </div>
 
-      <div class="filter-group">
-        <label>Desde</label>
-        <input type="date" id="dateFrom" />
+      <!-- 2. PERIODO POR FECHAS -->
+      <div class="filter-row divider">
+        <div class="filter-group auto-width">
+          <label>Periodo</label>
+          <div class="btn-group" id="periodButtons">
+            <button type="button" class="pill-btn" data-period="day">DÍA</button>
+            <button type="button" class="pill-btn" data-period="week">SEMANA</button>
+            <button type="button" class="pill-btn" data-period="month">MES</button>
+            <button type="button" class="pill-btn" data-period="custom">PERSONALIZADO</button>
+            <button type="button" class="pill-btn active" data-period="all">TODO</button>
+          </div>
+        </div>
+
+        <!-- Selector DÍA (1 input) -->
+        <div class="date-picker-slot" id="slotDay">
+          <div class="filter-group auto-width">
+            <label>Seleccionar día</label>
+            <input type="date" id="inputDay" />
+          </div>
+        </div>
+
+        <!-- Selector SEMANA (1 input, siempre Lunes a Domingo) -->
+        <div class="date-picker-slot" id="slotWeek">
+          <div class="filter-group auto-width">
+            <label>Seleccionar semana (Lun–Dom)</label>
+            <input type="date" id="inputWeek" />
+          </div>
+          <span class="week-badge" id="weekRangeLabel">Lun – Dom</span>
+        </div>
+
+        <!-- Selector MES (1 input) -->
+        <div class="date-picker-slot" id="slotMonth">
+          <div class="filter-group auto-width">
+            <label>Seleccionar mes</label>
+            <input type="month" id="inputMonth" />
+          </div>
+        </div>
+
+        <!-- Selector PERSONALIZADO (2 inputs) -->
+        <div class="date-picker-slot" id="slotCustom">
+          <div class="filter-group auto-width">
+            <label>Desde</label>
+            <input type="date" id="dateFrom" />
+          </div>
+          <div class="filter-group auto-width">
+            <label>Hasta</label>
+            <input type="date" id="dateTo" />
+          </div>
+        </div>
       </div>
 
-      <div class="filter-group">
-        <label>Hasta</label>
-        <input type="date" id="dateTo" />
-      </div>
+      <!-- 3. FILTROS DESPLEGABLES Y BUSCADOR -->
+      <div class="filter-row divider">
+        <div class="filter-group">
+          <label>Mesero</label>
+          <select id="filterWaiter">
+            <option value="ALL">Todos</option>
+          </select>
+        </div>
 
-      <div class="filter-group">
-        <label>Sucursal</label>
-        <select id="filterBranch">
-          <option value="ALL">Todas</option>
-          <option value="ALTACIA">ALTACIA</option>
-          <option value="CENTROMAX">CENTROMAX</option>
-          <option value="GALERIAS">GALERÍAS</option>
-        </select>
-      </div>
+        <div class="filter-group">
+          <label>Líder</label>
+          <select id="filterLeader">
+            <option value="ALL">Todos</option>
+          </select>
+        </div>
 
-      <div class="filter-group">
-        <label>Mesero</label>
-        <select id="filterWaiter">
-          <option value="ALL">Todos</option>
-        </select>
-      </div>
+        <div class="filter-group">
+          <label>Colonia</label>
+          <select id="filterColonia">
+            <option value="ALL">Todas las colonias</option>
+          </select>
+        </div>
 
-      <div class="filter-group">
-        <label>Líder</label>
-        <select id="filterLeader">
-          <option value="ALL">Todos</option>
-        </select>
-      </div>
+        <div class="filter-group">
+          <label>Tipo de Respuesta</label>
+          <select id="filterRating">
+            <option value="ALL">Todas</option>
+            <option value="EXCELLENT">Solo Excelencia</option>
+            <option value="ALERTS">Alertas (Regular / Malo)</option>
+            <option value="NO_REC">No recomienda / Tal vez</option>
+            <option value="WITH_COMMENT">Con comentario o sugerencia</option>
+          </select>
+        </div>
 
-      <div class="filter-group">
-        <label>Colonia</label>
-        <select id="filterColonia">
-          <option value="ALL">Todas las colonias</option>
-        </select>
-      </div>
-
-      <div class="filter-group">
-        <label>Tipo de Respuesta</label>
-        <select id="filterRating">
-          <option value="ALL">Todas</option>
-          <option value="EXCELLENT">Solo Excelencia</option>
-          <option value="ALERTS">Alertas (Regular / Malo)</option>
-          <option value="NO_REC">No recomienda / Tal vez</option>
-          <option value="WITH_COMMENT">Con comentario o sugerencia</option>
-        </select>
-      </div>
-
-      <div class="filter-group search-box">
-        <label>Buscador libre</label>
-        <input type="text" id="searchInput" placeholder="Nombre, teléfono, calle, colonia, mesa, líder..." />
+        <div class="filter-group search-box">
+          <label>Buscador libre</label>
+          <input type="text" id="searchInput" placeholder="Nombre, teléfono, calle, colonia, mesa, líder..." />
+        </div>
       </div>
     </section>
 
@@ -572,7 +661,7 @@
       <div class="kpi-card">
         <div class="kpi-label">Total Encuestas</div>
         <div class="kpi-value" id="kpiTotal">0</div>
-        <div class="kpi-sub">En el rango activo</div>
+        <div class="kpi-sub" id="kpiRangeSub">Todo el historial</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Índice Excelencia</div>
@@ -697,12 +786,14 @@
       pinInput.focus();
     });
 
-    // Estado y Charts
+    // ================= ESTADO =================
     let liveData = [];
     let demoDataCache = [];
     let currentFiltered = [];
     let demoMode = false;
     let currentTab = "detalle";
+    let selectedBranch = "ALL";
+    let selectedPeriod = "all"; // day | week | month | custom | all
     let chartRatings, chartColonias, chartChannels, chartSocial, chartRecommend, chartAges, chartTrend;
 
     const commonAnim = {
@@ -717,11 +808,111 @@
       }[m]));
     }
 
+    function toLocalYMD(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function toLocalYM(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      return `${y}-${m}`;
+    }
+
+    function parseLocalYMD(ymd) {
+      if (!ymd) return null;
+      const [y, m, d] = ymd.split("-").map(Number);
+      if (!y || !m || !d) return null;
+      return new Date(y, m - 1, d);
+    }
+
+    // Siempre Lunes 00:00:00 a Domingo 23:59:59
+    function getMondaySundayRange(refDate) {
+      const base = new Date(refDate.getFullYear(), refDate.getMonth(), refDate.getDate());
+      const dow = base.getDay(); // 0=Dom, 1=Lun ... 6=Sáb
+      const diffToMonday = dow === 0 ? -6 : 1 - dow;
+      const monday = new Date(base);
+      monday.setDate(base.getDate() + diffToMonday);
+      monday.setHours(0, 0, 0, 0);
+
+      const sunday = new Date(monday);
+      sunday.setDate(monday.getDate() + 6);
+      sunday.setHours(23, 59, 59, 999);
+      return { start: monday, end: sunday };
+    }
+
+    function fmtShortDate(d) {
+      return d.toLocaleDateString("es-MX", { day: "2-digit", month: "short" });
+    }
+
     function getColonia(r) { return String(r["Colonia"] || r["Domicilio"] || "").trim(); }
     function getCalle(r) { return String(r["Calle y Numero"] || "").trim(); }
     function getLider(r) { return String(r["Lider"] || "").trim(); }
     function getActiveSource() { return demoMode ? demoDataCache : liveData; }
 
+    // Inicializar inputs de fecha con la fecha actual
+    const nowInit = new Date();
+    document.getElementById("inputDay").value = toLocalYMD(nowInit);
+    document.getElementById("inputWeek").value = toLocalYMD(nowInit);
+    document.getElementById("inputMonth").value = toLocalYM(nowInit);
+    const initWeek = getMondaySundayRange(nowInit);
+    document.getElementById("dateFrom").value = toLocalYMD(initWeek.start);
+    document.getElementById("dateTo").value = toLocalYMD(nowInit);
+
+    function updateWeekLabel() {
+      const ref = parseLocalYMD(document.getElementById("inputWeek").value) || new Date();
+      const { start, end } = getMondaySundayRange(ref);
+      document.getElementById("weekRangeLabel").textContent = `Lun ${fmtShortDate(start)} – Dom ${fmtShortDate(end)}`;
+    }
+    updateWeekLabel();
+
+    function getActiveDateBounds() {
+      if (selectedPeriod === "all") return { start: null, end: null, label: "Todo el historial" };
+
+      if (selectedPeriod === "day") {
+        const d = parseLocalYMD(document.getElementById("inputDay").value) || new Date();
+        const start = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, 0, 0, 0);
+        const end = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59, 59, 999);
+        return { start, end, label: `Día: ${fmtShortDate(start)}` };
+      }
+
+      if (selectedPeriod === "week") {
+        const ref = parseLocalYMD(document.getElementById("inputWeek").value) || new Date();
+        const { start, end } = getMondaySundayRange(ref);
+        return { start, end, label: `Semana: Lun ${fmtShortDate(start)} – Dom ${fmtShortDate(end)}` };
+      }
+
+      if (selectedPeriod === "month") {
+        const val = document.getElementById("inputMonth").value;
+        const [y, m] = (val || toLocalYM(new Date())).split("-").map(Number);
+        const start = new Date(y, m - 1, 1, 0, 0, 0, 0);
+        const end = new Date(y, m, 0, 23, 59, 59, 999);
+        const monthName = start.toLocaleDateString("es-MX", { month: "long", year: "numeric" });
+        return { start, end, label: `Mes: ${monthName}` };
+      }
+
+      // Personalizado
+      const f = parseLocalYMD(document.getElementById("dateFrom").value);
+      const t = parseLocalYMD(document.getElementById("dateTo").value);
+      const start = f ? new Date(f.getFullYear(), f.getMonth(), f.getDate(), 0, 0, 0, 0) : null;
+      const end = t ? new Date(t.getFullYear(), t.getMonth(), t.getDate(), 23, 59, 59, 999) : null;
+      return { start, end, label: "Periodo personalizado" };
+    }
+
+    function syncPeriodUI() {
+      document.querySelectorAll("#periodButtons .pill-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.period === selectedPeriod);
+      });
+      document.getElementById("slotDay").classList.toggle("visible", selectedPeriod === "day");
+      document.getElementById("slotWeek").classList.toggle("visible", selectedPeriod === "week");
+      document.getElementById("slotMonth").classList.toggle("visible", selectedPeriod === "month");
+      document.getElementById("slotCustom").classList.toggle("visible", selectedPeriod === "custom");
+      if (selectedPeriod === "week") updateWeekLabel();
+    }
+
+    // ================= GRÁFICAS =================
     function initCharts() {
       chartRatings = new ApexCharts(document.querySelector("#chartRatings"), {
         chart: { type: "bar", height: 280, toolbar: { show: false }, animations: commonAnim, foreColor: "#475569", fontFamily: "inherit" },
@@ -825,7 +1016,7 @@
       }
     }
 
-    // ================= GENERADOR DEMO ALEATORIO Y DISTINTO POR SUCURSAL =================
+    // ================= GENERADOR DEMO ALEATORIO POR SUCURSAL =================
     function pickWeighted(items) {
       const total = items.reduce((acc, it) => acc + it.w, 0);
       let r = Math.random() * total;
@@ -835,16 +1026,13 @@
       }
       return items[0].v;
     }
-
-    function pickRandom(arr) {
-      return arr[Math.floor(Math.random() * arr.length)];
-    }
+    function pickRandom(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 
     function buildDemoData() {
       const profiles = [
         {
           branch: "ALTACIA",
-          count: 34 + Math.floor(Math.random() * 10),
+          count: 38 + Math.floor(Math.random() * 10),
           waiters: [
             "ALEXANDER LÓPEZ", "ANDRÉS GARCÍA", "AIRAM AYALA", "CHARLY JUÁREZ",
             "CHRISTIAN JARAMILLO", "HUGO ZACARÍAS", "MARIAN CAMPOS", "PAULINA GARCÍA", "XIMENA DE LA ROSA"
@@ -867,7 +1055,7 @@
         },
         {
           branch: "CENTROMAX",
-          count: 20 + Math.floor(Math.random() * 9),
+          count: 24 + Math.floor(Math.random() * 9),
           waiters: [
             "MESERO 1 (PRUEBA)", "MESERO 2 (PRUEBA)", "MESERO 3 (PRUEBA)",
             "MESERO 4 (PRUEBA)", "MESERO 5 (PRUEBA)", "MESERO 6 (PRUEBA)"
@@ -890,7 +1078,7 @@
         },
         {
           branch: "GALERIAS",
-          count: 13 + Math.floor(Math.random() * 8),
+          count: 16 + Math.floor(Math.random() * 8),
           waiters: [
             "MESERO 1 (GALERÍAS)", "MESERO 2 (GALERÍAS)", "MESERO 3 (GALERÍAS)",
             "MESERO 4 (GALERÍAS)", "MESERO 5 (GALERÍAS)", "MESERO 6 (GALERÍAS)"
@@ -928,7 +1116,14 @@
       profiles.forEach(p => {
         for (let i = 0; i < p.count; i++) {
           const d = new Date(now);
-          d.setDate(now.getDate() - Math.floor(Math.random() * 18));
+          // Garantizar encuestas hoy, esta semana, este mes y mes pasado para probar todos los filtros
+          let daysAgo;
+          if (i < 4) daysAgo = 0;
+          else if (i < 10) daysAgo = 1 + Math.floor(Math.random() * 5);
+          else if (i < 18) daysAgo = 6 + Math.floor(Math.random() * 14);
+          else daysAgo = 20 + Math.floor(Math.random() * 25);
+
+          d.setDate(now.getDate() - daysAgo);
           d.setHours(13 + Math.floor(Math.random() * 10), Math.floor(Math.random() * 60), 0, 0);
 
           const ch = pickWeighted(p.channels);
@@ -937,7 +1132,6 @@
           const serv = pickWeighted(p.ratings);
           const rec = pickWeighted(p.recs);
           const col = pickWeighted(p.colonias);
-          const clientName = `${pickRandom(names)} ${String.fromCharCode(65 + (seq % 20))}.`;
 
           rows.push({
             "Fecha Registro": d.toISOString(),
@@ -957,7 +1151,7 @@
             "Promo o Cambio": pickRandom(p.promos),
             "Recomienda": rec,
             "Recomienda Por que": pickRandom(recReasons),
-            "Nombre": clientName,
+            "Nombre": `${pickRandom(names)} ${String.fromCharCode(65 + (seq % 20))}.`,
             "Fecha Nacimiento": `199${seq % 10}-0${1 + (seq % 9)}-${10 + (seq % 18)}`,
             "Telefono": `477${Math.floor(1000000 + Math.random() * 8999999)}`,
             "Correo": `cliente${seq}@ejemplo.com`,
@@ -973,15 +1167,24 @@
       return rows.sort((a, b) => new Date(a["Fecha Registro"]) - new Date(b["Fecha Registro"]));
     }
 
-    // ================= FILTROS EN CASCADA POR SUCURSAL =================
+    function parseDateSafe(val) {
+      if (!val) return null;
+      const d = new Date(val);
+      return isNaN(d.getTime()) ? null : d;
+    }
+
+    // ================= FILTROS EN CASCADA (SUCURSAL + FECHA -> DESPLEGABLES) =================
     function refreshCascadingFilters() {
       const source = getActiveSource();
-      const branchVal = document.getElementById("filterBranch").value;
+      const { start, end } = getActiveDateBounds();
 
-      // Solo extrae Meseros, Líderes y Colonias de la sucursal seleccionada (o de todas si está en ALL)
-      const branchScoped = branchVal === "ALL"
-        ? source
-        : source.filter(r => (r["Sucursal"] || "").toUpperCase() === branchVal);
+      const scoped = source.filter(r => {
+        if (selectedBranch !== "ALL" && (r["Sucursal"] || "").toUpperCase() !== selectedBranch) return false;
+        const d = parseDateSafe(r["Fecha Registro"]);
+        if (start && d && d < start) return false;
+        if (end && d && d > end) return false;
+        return true;
+      });
 
       const fillSelect = (id, labelAll, values) => {
         const sel = document.getElementById(id);
@@ -992,37 +1195,27 @@
         sel.value = uniq.includes(prev) ? prev : "ALL";
       };
 
-      fillSelect("filterWaiter", "Todos", branchScoped.map(r => (r["Mesero"] || "").trim()));
-      fillSelect("filterLeader", "Todos", branchScoped.map(r => getLider(r)));
-      fillSelect("filterColonia", "Todas las colonias", branchScoped.map(r => getColonia(r)));
-    }
-
-    function parseDateSafe(val) {
-      if (!val) return null;
-      const d = new Date(val);
-      return isNaN(d.getTime()) ? null : d;
+      fillSelect("filterWaiter", "Todos", scoped.map(r => (r["Mesero"] || "").trim()));
+      fillSelect("filterLeader", "Todos", scoped.map(r => getLider(r)));
+      fillSelect("filterColonia", "Todas las colonias", scoped.map(r => getColonia(r)));
     }
 
     function getFilteredData() {
       const source = getActiveSource();
-      const fromVal = document.getElementById("dateFrom").value;
-      const toVal = document.getElementById("dateTo").value;
-      const branchVal = document.getElementById("filterBranch").value;
+      const { start, end } = getActiveDateBounds();
       const waiterVal = document.getElementById("filterWaiter").value;
       const leaderVal = document.getElementById("filterLeader").value;
       const coloniaVal = document.getElementById("filterColonia").value;
       const ratingVal = document.getElementById("filterRating").value;
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
 
-      const fromDate = fromVal ? new Date(fromVal + "T00:00:00") : null;
-      const toDate = toVal ? new Date(toVal + "T23:59:59") : null;
-
       return source.filter(row => {
-        const d = parseDateSafe(row["Fecha Registro"]);
-        if (fromDate && d && d < fromDate) return false;
-        if (toDate && d && d > toDate) return false;
+        if (selectedBranch !== "ALL" && (row["Sucursal"] || "").toUpperCase() !== selectedBranch) return false;
 
-        if (branchVal !== "ALL" && (row["Sucursal"] || "").toUpperCase() !== branchVal) return false;
+        const d = parseDateSafe(row["Fecha Registro"]);
+        if (start && d && d < start) return false;
+        if (end && d && d > end) return false;
+
         if (waiterVal !== "ALL" && (row["Mesero"] || "").trim() !== waiterVal) return false;
         if (leaderVal !== "ALL" && getLider(row) !== leaderVal) return false;
         if (coloniaVal !== "ALL" && getColonia(row) !== coloniaVal) return false;
@@ -1071,6 +1264,8 @@
       const rows = getFilteredData();
       currentFiltered = rows.slice().reverse();
       const total = rows.length;
+      const { label } = getActiveDateBounds();
+      document.getElementById("kpiRangeSub").textContent = label;
 
       let excCount = 0, totalRatings = 0, recPos = 0, recurrent = 0;
       rows.forEach(r => {
@@ -1094,7 +1289,6 @@
         { name: "Malo", data: [countBy("Alimentos", "Malo"), countBy("Bebidas", "Malo"), countBy("Servicio", "Malo")] }
       ]);
 
-      // Top Colonias (Top 8)
       const colMap = {};
       rows.forEach(r => {
         const c = getColonia(r);
@@ -1104,7 +1298,6 @@
       chartColonias.updateOptions({ xaxis: { categories: topCols.map(e => e[0]) } });
       chartColonias.updateSeries([{ name: "Clientes", data: topCols.map(e => e[1]) }]);
 
-      // Canales
       const chMap = {};
       rows.forEach(r => {
         const key = r["Como se entero"] || "Sin dato";
@@ -1114,29 +1307,25 @@
       chartChannels.updateOptions({ xaxis: { categories: chEntries.map(e => e[0]) } });
       chartChannels.updateSeries([{ name: "Clientes", data: chEntries.map(e => e[1]) }]);
 
-      // Redes / Radio
       const socialKeys = ["TikTok", "Facebook", "Instagram", "Foodie", "Radio"];
       chartSocial.updateSeries([{
         name: "Menciones",
         data: socialKeys.map(k => rows.filter(r => r["Como se entero"] === "Redes Sociales/Radio" && r["Detalle entero"] === k).length)
       }]);
 
-      // Recomienda
       chartRecommend.updateSeries(["Definitivamente sí", "Probablemente sí", "Tal vez", "No"].map(k => countBy("Recomienda", k)));
 
-      // Edades
       const ageKeys = ["Menores de 12", "12 a 17 años", "18 a 25 años", "26 a 35 años", "36 a 45 años", "46 a 59 años", "60 años o más", "Vine solo(a)"];
       chartAges.updateSeries([{
         name: "Mesas",
         data: ageKeys.map(k => rows.filter(r => (r["Edades Acompanantes"] || "").includes(k)).length)
       }]);
 
-      // Tendencia
       const dayMap = {};
       rows.forEach(r => {
         const d = parseDateSafe(r["Fecha Registro"]);
         if (!d) return;
-        const key = d.toISOString().slice(0, 10);
+        const key = toLocalYMD(d);
         dayMap[key] = (dayMap[key] || 0) + 1;
       });
       const sortedDays = Object.keys(dayMap).sort();
@@ -1358,44 +1547,51 @@
       });
     }
 
-    // ================= EVENTOS FILTROS =================
-    document.querySelectorAll(".qdate-btn").forEach(btn => {
+    // ================= EVENTOS DE FILTROS =================
+    // 1. Botones de sucursal (cascada)
+    document.querySelectorAll("#branchButtons .pill-btn").forEach(btn => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll(".qdate-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        const range = btn.dataset.range;
-        const fromEl = document.getElementById("dateFrom");
-        const toEl = document.getElementById("dateTo");
+        selectedBranch = btn.dataset.branch;
+        document.querySelectorAll("#branchButtons .pill-btn").forEach(b => {
+          b.classList.toggle("active", b === btn);
+        });
+        refreshCascadingFilters();
+        renderDashboard();
+      });
+    });
+
+    // 2. Botones de periodo
+    document.querySelectorAll("#periodButtons .pill-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        selectedPeriod = btn.dataset.period;
         const today = new Date();
-        const fmt = d => d.toISOString().slice(0, 10);
-
-        if (range === "all") { fromEl.value = ""; toEl.value = ""; }
-        else if (range === "today") { fromEl.value = fmt(today); toEl.value = fmt(today); }
-        else {
-          const past = new Date(today);
-          past.setDate(today.getDate() - parseInt(range, 10));
-          fromEl.value = fmt(past);
-          toEl.value = fmt(today);
+        if (selectedPeriod === "day") {
+          document.getElementById("inputDay").value = toLocalYMD(today);
+        } else if (selectedPeriod === "week") {
+          document.getElementById("inputWeek").value = toLocalYMD(today);
+          updateWeekLabel();
+        } else if (selectedPeriod === "month") {
+          document.getElementById("inputMonth").value = toLocalYM(today);
         }
+        syncPeriodUI();
+        refreshCascadingFilters();
         renderDashboard();
       });
     });
 
-    // Cambio de sucursal actualiza primero los filtros dependientes (Mesero, Líder, Colonia)
-    document.getElementById("filterBranch").addEventListener("change", () => {
-      refreshCascadingFilters();
-      renderDashboard();
-    });
-
-    ["dateFrom", "dateTo", "filterWaiter", "filterLeader", "filterColonia", "filterRating"].forEach(id => {
+    // Inputs de fecha
+    ["inputDay", "inputWeek", "inputMonth", "dateFrom", "dateTo"].forEach(id => {
       document.getElementById(id).addEventListener("change", () => {
-        if (id === "dateFrom" || id === "dateTo") {
-          document.querySelectorAll(".qdate-btn").forEach(b => b.classList.remove("active"));
-        }
+        if (id === "inputWeek") updateWeekLabel();
+        refreshCascadingFilters();
         renderDashboard();
       });
     });
 
+    // Desplegables y buscador
+    ["filterWaiter", "filterLeader", "filterColonia", "filterRating"].forEach(id => {
+      document.getElementById(id).addEventListener("change", renderDashboard);
+    });
     document.getElementById("searchInput").addEventListener("input", renderDashboard);
 
     document.querySelectorAll(".tab-btn").forEach(btn => {
@@ -1436,6 +1632,7 @@
       renderDashboard();
     });
 
+    syncPeriodUI();
     initCharts();
     loadLiveData();
   </script>
