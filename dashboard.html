@@ -3,1241 +3,1198 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Centro de Mando | CENTR☆L WINGS</title>
-  <link rel="icon" type="image/png" href="Icono_EstrellaCW_BCO.png" />
-  <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+  <title>Central Wings · Panel Ejecutivo de Experiencia</title>
+
+  <!-- Google Analytics 4 -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-Q824XS285B"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-Q824XS285B');
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
   <style>
     :root {
-      --bg-dark: #0a0d10;
-      --surface: #12171d;
-      --surface-2: #181f27;
-      --border: #232d38;
-      --border-light: #2e3b49;
-      --wimbledon: #00703c;
-      --green-vivid: #00c86b;
-      --green-soft: rgba(0, 200, 107, 0.14);
-      --gold: #d4af37;
-      --gold-soft: rgba(212, 175, 55, 0.14);
-      --amber: #f59e0b;
-      --danger: #ef4444;
-      --text: #f1f5f9;
-      --muted: #8b9bb0;
+      --cw-green: #00703C;
+      --cw-green-dark: #00522B;
+      --cw-green-soft: #E8F3ED;
+      --bg-page: #F4F6F5;
+      --bg-card: #FFFFFF;
+      --border: #E2E8E5;
+      --text-main: #141A17;
+      --text-muted: #5C6B63;
+      --danger: #C62828;
+      --danger-soft: #FDECEC;
+      --warn: #B76E00;
+      --warn-soft: #FFF5E5;
+      --blue-soft: #EAF2FB;
+      --blue: #155A9C;
+      --shadow-sm: 0 2px 8px rgba(16, 28, 22, 0.04);
+      --shadow-md: 0 10px 26px rgba(16, 28, 22, 0.08);
+      --radius: 14px;
     }
 
-    * { box-sizing: border-box; }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      margin: 0;
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      color: var(--text);
-      background-color: var(--bg-dark);
-      background-image:
-        radial-gradient(circle at 15% 0%, rgba(0, 112, 60, 0.18), transparent 45%),
-        radial-gradient(circle at 85% 0%, rgba(212, 175, 55, 0.08), transparent 40%),
-        linear-gradient(rgba(255, 255, 255, 0.015) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
-      min-height: 100vh;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
     }
 
-    /* ================= PIN OVERLAY ================= */
-    .pin-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(6, 9, 12, 0.94);
-      backdrop-filter: blur(8px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 9999;
-      padding: 20px;
-    }
-    .pin-overlay.hidden { display: none; }
-
-    .pin-box {
-      background: var(--surface);
-      border: 1.5px solid var(--border-light);
-      border-top: 3px solid var(--gold);
-      border-radius: 16px;
-      padding: 32px 26px;
-      width: 100%;
-      max-width: 360px;
-      text-align: center;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
-    }
-    .pin-logo-wrap {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 18px;
-      padding: 10px 16px;
-      background: var(--wimbledon);
-      border-radius: 10px;
-      border: 1px solid rgba(255,255,255,0.15);
-    }
-    .pin-logo-wrap img { height: 28px; display: block; }
-    .pin-box h2 {
-      margin: 0 0 6px;
-      font-size: 1.15rem;
-      color: var(--text);
-      text-transform: uppercase;
-      letter-spacing: 1.5px;
-    }
-    .pin-box p {
-      margin: 0 0 20px;
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-    .pin-input {
-      width: 100%;
-      padding: 12px;
-      font-size: 1.5rem;
-      letter-spacing: 10px;
-      text-align: center;
-      background: var(--bg-dark);
-      color: var(--text);
-      border: 1.5px solid var(--border-light);
-      border-radius: 10px;
-      font-weight: 800;
-      outline: none;
-      margin-bottom: 12px;
-    }
-    .pin-input:focus { border-color: var(--green-vivid); }
-    .pin-btn {
-      width: 100%;
-      padding: 12px;
-      border: 1px solid var(--green-vivid);
-      border-radius: 10px;
-      background: var(--wimbledon);
-      color: #fff;
-      font-size: 0.92rem;
-      font-weight: 800;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      cursor: pointer;
-    }
-    .pin-btn:hover { background: var(--green-vivid); color: #06120b; }
-    .pin-err {
-      color: var(--danger);
-      font-size: 0.82rem;
-      font-weight: 700;
-      margin-top: 10px;
-      min-height: 18px;
-    }
-
-    /* ================= LAYOUT ================= */
-    .container {
-      max-width: 1340px;
-      margin: 0 auto;
-      padding: 18px 18px 50px;
-    }
-
-    /* Header Ejecutivo */
+    /* TOPBAR EJECUTIVA CLARA */
     .topbar {
-      background: linear-gradient(135deg, #10171d 0%, #0c2218 65%, #004d29 100%);
-      border: 1px solid var(--border-light);
-      border-bottom: 3px solid var(--gold);
-      border-radius: 14px;
-      padding: 16px 22px;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: var(--shadow-sm);
+    }
+    .topbar-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 14px 24px;
       display: flex;
+      align-items: center;
       justify-content: space-between;
-      align-items: center;
+      gap: 16px;
       flex-wrap: wrap;
-      gap: 14px;
-      margin-bottom: 16px;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
     }
-
-    .topbar-left {
+    .brand {
       display: flex;
       align-items: center;
-      gap: 18px;
-      min-width: 0;
+      gap: 14px;
     }
-
-    .topbar-left img {
-      height: 32px;
-      width: auto;
-      max-width: 210px;
-      object-fit: contain;
-      display: block;
-      flex-shrink: 0;
+    .brand-badge {
+      background: var(--cw-green);
+      color: #fff;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 14px;
     }
-
-    .topbar-title {
-      border-left: 1px solid rgba(255, 255, 255, 0.22);
-      padding-left: 18px;
-      min-width: 0;
-    }
-
-    .topbar-title h1 {
-      margin: 0;
-      font-size: 1.12rem;
-      font-weight: 900;
-      letter-spacing: 1.4px;
-      text-transform: uppercase;
-      color: #ffffff;
-    }
-
-    .status-line {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      margin-top: 3px;
-      font-size: 0.78rem;
-      color: #b7d7c6;
-      font-weight: 600;
-    }
-
-    .live-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--green-vivid);
-      display: inline-block;
-      box-shadow: 0 0 8px var(--green-vivid);
-    }
+    .brand-title h1 { font-size: 17px; font-weight: 800; color: var(--text-main); }
+    .brand-title p { font-size: 12px; color: var(--text-muted); }
 
     .topbar-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
       flex-wrap: wrap;
     }
 
-    .top-btn {
-      background: rgba(10, 13, 16, 0.55);
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      color: #e2e8f0;
-      padding: 8px 13px;
-      border-radius: 8px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      letter-spacing: 0.4px;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .top-btn:hover {
-      border-color: var(--gold);
-      color: #ffffff;
-      background: rgba(10, 13, 16, 0.8);
-    }
-    .top-btn.active-demo {
-      background: var(--gold);
-      border-color: var(--gold);
-      color: #0a0d10;
-    }
-
-    /* Barra de filtros */
-    .filters-card {
-      background: var(--surface);
+    /* BOTONES */
+    .btn {
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px 16px;
-      margin-bottom: 16px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: flex-end;
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      text-decoration: none;
+      transition: all 0.16s ease;
     }
+    .btn:hover { background: #EEF2F0; border-color: #CBD5D0; }
+    .btn-primary {
+      background: var(--cw-green);
+      color: #fff;
+      border-color: var(--cw-green);
+    }
+    .btn-primary:hover { background: var(--cw-green-dark); border-color: var(--cw-green-dark); }
+    .btn-wa {
+      background: #1B8A4E;
+      color: #fff;
+      border-color: #1B8A4E;
+    }
+    .btn-wa:hover { background: #146E3D; }
 
-    .filter-group {
+    /* CONTENEDOR */
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 24px;
       display: flex;
       flex-direction: column;
-      gap: 5px;
-      min-width: 135px;
-      flex: 1 1 140px;
-    }
-    .filter-group.dates-quick { flex: 0 0 auto; }
-
-    .filter-group label {
-      font-size: 0.7rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      color: var(--muted);
-      letter-spacing: 0.8px;
+      gap: 22px;
     }
 
-    .filter-group select,
-    .filter-group input[type="date"] {
-      padding: 8px 10px;
-      border: 1px solid var(--border-light);
-      border-radius: 8px;
-      background: var(--bg-dark);
-      color: var(--text);
-      font-family: inherit;
-      font-size: 0.84rem;
-      font-weight: 600;
-      outline: none;
-      color-scheme: dark;
+    /* FILTROS GLOBALES */
+    .filter-bar {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      box-shadow: var(--shadow-sm);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      align-items: end;
     }
-    .filter-group select:focus,
-    .filter-group input[type="date"]:focus {
-      border-color: var(--green-vivid);
-    }
-
-    .quick-dates {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-    .qdate-btn {
-      padding: 8px 11px;
-      border: 1px solid var(--border-light);
-      background: var(--surface-2);
-      color: var(--muted);
-      border-radius: 8px;
-      font-size: 0.78rem;
+    .field label {
+      display: block;
+      font-size: 11px;
       font-weight: 700;
-      cursor: pointer;
-      transition: all 0.14s ease;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
     }
-    .qdate-btn:hover { color: var(--text); border-color: var(--green-vivid); }
-    .qdate-btn.active {
-      background: var(--wimbledon);
-      border-color: var(--green-vivid);
-      color: #ffffff;
+    .field input, .field select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--text-main);
+      background: #FAFBFA;
+      outline: none;
+    }
+    .field input:focus, .field select:focus {
+      border-color: var(--cw-green);
+      background: #fff;
     }
 
-    /* Tarjetas KPI */
+    /* KPIS */
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 14px;
-      margin-bottom: 16px;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
     }
-
     .kpi-card {
-      background: var(--surface);
+      background: var(--bg-card);
       border: 1px solid var(--border);
-      border-top: 3px solid var(--green-vivid);
-      border-radius: 12px;
-      padding: 16px 18px;
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
       position: relative;
       overflow: hidden;
     }
-    .kpi-card.gold { border-top-color: var(--gold); }
-
+    .kpi-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--cw-green);
+    }
+    .kpi-card.alert::before { background: var(--danger); }
     .kpi-label {
-      font-size: 0.72rem;
-      font-weight: 800;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
       text-transform: uppercase;
-      color: var(--muted);
-      letter-spacing: 0.9px;
+      letter-spacing: 0.04em;
     }
     .kpi-value {
-      font-size: 2.2rem;
-      font-weight: 900;
-      color: #ffffff;
-      margin: 6px 0 2px;
-      line-height: 1.05;
-      font-variant-numeric: tabular-nums;
+      font-size: 30px;
+      font-weight: 800;
+      margin: 7px 0 4px;
+      color: var(--text-main);
     }
-    .kpi-card.gold .kpi-value { color: var(--gold); }
-    .kpi-card:not(.gold) .kpi-value { color: var(--green-vivid); }
+    .kpi-sub { font-size: 12px; color: var(--text-muted); }
 
-    .kpi-sub {
-      font-size: 0.78rem;
-      color: var(--muted);
-      font-weight: 600;
-    }
-
-    /* Gráficas */
-    .charts-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 16px;
-      margin-bottom: 16px;
-    }
-    .chart-card {
-      background: var(--surface);
+    /* CARDS */
+    .card {
+      background: var(--bg-card);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px 18px;
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
     }
-    .chart-header {
+    .card-header {
       display: flex;
+      align-items: center;
       justify-content: space-between;
-      align-items: baseline;
-      gap: 10px;
-      margin-bottom: 10px;
-      padding-bottom: 8px;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
       border-bottom: 1px solid var(--border);
     }
-    .chart-header h3 {
-      margin: 0;
-      font-size: 0.9rem;
-      font-weight: 800;
-      color: var(--text);
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-    }
-    .chart-header span {
-      font-size: 0.74rem;
-      color: var(--muted);
-      font-weight: 600;
-    }
+    .card-title { font-size: 16px; font-weight: 800; color: var(--text-main); }
+    .card-subtitle { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
 
-    /* Muro y detalle */
-    .wall-card {
-      background: var(--surface);
+    /* GRÁFICAS */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
+    }
+    .chart-box { position: relative; height: 255px; }
+
+    /* COMENTARIOS */
+    .comments-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(335px, 1fr));
+      gap: 14px;
+    }
+    .comment-card {
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 18px;
-    }
-    .wall-tabs {
+      padding: 16px;
+      background: #FCFDFC;
       display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
+      flex-direction: column;
+      gap: 9px;
+      transition: transform 0.15s, box-shadow 0.15s;
     }
-    .tab-btn {
-      padding: 8px 14px;
-      border-radius: 8px;
-      border: 1px solid var(--border-light);
-      background: var(--surface-2);
-      color: var(--muted);
-      font-size: 0.8rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.14s ease;
+    .comment-card:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateY(-1px);
     }
-    .tab-btn:hover { color: var(--text); }
-    .tab-btn.active {
-      background: var(--wimbledon);
-      border-color: var(--green-vivid);
-      color: #ffffff;
-    }
+    .comment-card.is-alert { border-left: 4px solid var(--danger); background: #FFFBFB; }
+    .comment-card.is-great { border-left: 4px solid var(--cw-green); }
 
-    .feed-list {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
-      gap: 12px;
-      max-height: 480px;
-      overflow-y: auto;
-      padding-right: 4px;
-    }
-    .feed-list::-webkit-scrollbar { width: 6px; }
-    .feed-list::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 99px; }
-
-    .feed-item {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 13px 14px;
-    }
-    .feed-meta {
+    .comment-top {
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      font-size: 0.73rem;
-      color: var(--muted);
-      font-weight: 700;
-      margin-bottom: 8px;
-      gap: 6px;
+      align-items: flex-start;
+      gap: 8px;
     }
-    .staff-pill {
+    .client-link {
+      background: none;
+      border: none;
+      padding: 0;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--cw-green);
+      cursor: pointer;
+      text-align: left;
+      text-decoration: underline;
+      text-decoration-color: rgba(0, 112, 60, 0.35);
+      text-underline-offset: 3px;
+    }
+    .client-link:hover { color: var(--cw-green-dark); }
+    .comment-meta { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+    .comment-body { font-size: 13.5px; color: var(--text-main); }
+    .comment-reason {
+      font-size: 12px;
+      background: var(--danger-soft);
+      color: var(--danger);
+      padding: 8px 10px;
+      border-radius: 8px;
+    }
+    .comment-sugg {
+      font-size: 12px;
+      background: var(--cw-green-soft);
+      color: var(--cw-green-dark);
+      padding: 8px 10px;
+      border-radius: 8px;
+    }
+
+    /* BADGES */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-green { background: var(--cw-green-soft); color: var(--cw-green-dark); }
+    .badge-red { background: var(--danger-soft); color: var(--danger); }
+    .badge-amber { background: var(--warn-soft); color: var(--warn); }
+    .badge-blue { background: var(--blue-soft); color: var(--blue); }
+    .badge-gray { background: #EDF1EF; color: var(--text-muted); }
+
+    /* TOP COLONIAS */
+    .colonias-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .colonia-pill {
+      background: #F6F9F7;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: var(--bg-dark);
-      border: 1px solid var(--border-light);
-      color: var(--gold);
-      padding: 3px 9px;
-      border-radius: 6px;
-      font-size: 0.73rem;
-      font-weight: 800;
-      letter-spacing: 0.3px;
-      margin-bottom: 8px;
+      transition: all 0.15s;
     }
-    .badge {
-      padding: 2px 8px;
-      border-radius: 99px;
-      font-size: 0.68rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
+    .colonia-pill:hover, .colonia-pill.active {
+      background: var(--cw-green);
+      color: #fff;
+      border-color: var(--cw-green);
     }
-    .badge.green { background: var(--green-soft); color: var(--green-vivid); border: 1px solid rgba(0, 200, 107, 0.3); }
-    .badge.amber { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
-    .badge.red { background: rgba(239, 68, 68, 0.16); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
+    .colonia-pill span {
+      background: rgba(0,0,0,0.08);
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+    }
+    .colonia-pill.active span { background: rgba(255,255,255,0.22); }
 
-    .feed-text {
-      margin: 0;
-      font-size: 0.86rem;
-      line-height: 1.45;
-      color: #dbe4ee;
-    }
-    .detail-grid {
+    /* BASE DE DATOS DE CLIENTES */
+    .db-filters {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      margin: 8px 0 10px;
-      font-size: 0.78rem;
-    }
-    .detail-box {
-      background: var(--bg-dark);
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+      padding: 14px;
+      background: #F8FAF9;
       border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 6px 6px;
-      text-align: center;
+      border-radius: 12px;
+      align-items: end;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.8px;
+      min-width: 1120px;
+    }
+    thead th {
+      background: #F4F7F5;
+      color: var(--text-muted);
+      font-size: 11px;
       font-weight: 700;
-      color: var(--text);
-    }
-    .detail-box strong {
-      display: block;
-      font-size: 0.64rem;
-      color: var(--muted);
       text-transform: uppercase;
-      letter-spacing: 0.5px;
-      margin-bottom: 2px;
+      letter-spacing: 0.04em;
+      text-align: left;
+      padding: 12px 13px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
     }
+    tbody td {
+      padding: 11px 13px;
+      border-bottom: 1px solid #EEF2F0;
+      vertical-align: top;
+    }
+    tbody tr:hover { background: #F9FBFA; }
+    .tel-link {
+      color: var(--cw-green);
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .tel-link:hover { text-decoration: underline; }
+
+    /* MODAL TARJETA DE CLIENTE */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 19, 0.55);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: #fff;
+      width: 100%;
+      max-width: 650px;
+      max-height: 92vh;
+      overflow-y: auto;
+      border-radius: 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.22);
+      border: 1px solid var(--border);
+      animation: popIn 0.18s ease-out;
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .modal-head {
+      background: var(--cw-green);
+      color: #fff;
+      padding: 20px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .modal-head h2 { font-size: 19px; font-weight: 800; }
+    .modal-head p { font-size: 12.5px; opacity: 0.92; margin-top: 3px; }
+    .modal-close {
+      background: rgba(255,255,255,0.18);
+      border: none;
+      color: #fff;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      font-size: 18px;
+      cursor: pointer;
+    }
+    .modal-body {
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 11px;
+    }
+    .info-item {
+      background: #F7FAF8;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .info-item span {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+    .info-item strong { font-size: 13.5px; color: var(--text-main); word-break: break-word; }
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 4px;
+    }
+
     .empty-state {
-      grid-column: 1 / -1;
       text-align: center;
-      padding: 32px;
-      color: var(--muted);
-      font-weight: 600;
+      padding: 36px 20px;
+      color: var(--text-muted);
+      font-size: 14px;
     }
 
-    /* ================= RESPONSIVE ================= */
-    @media (max-width: 960px) {
-      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
-      .charts-grid { grid-template-columns: 1fr; }
-    }
-
-    @media (max-width: 680px) {
-      .container { padding: 12px 12px 40px; }
-      .topbar {
-        padding: 16px;
-        gap: 12px;
-      }
-      .topbar-left {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 10px;
-        width: 100%;
-      }
-      .topbar-left img {
-        height: 28px;
-        max-width: 100%;
-      }
-      .topbar-title {
-        border-left: none;
-        padding-left: 0;
-        border-top: 1px dashed rgba(255, 255, 255, 0.22);
-        padding-top: 10px;
-        width: 100%;
-      }
-      .topbar-title h1 {
-        font-size: 1.02rem;
-      }
-      .topbar-actions {
-        width: 100%;
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 6px;
-      }
-      .top-btn {
-        padding: 8px 6px;
-        font-size: 0.72rem;
-        text-align: center;
-      }
-    }
-
-    @media (max-width: 480px) {
-      .kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
-      .kpi-value { font-size: 1.75rem; }
-      .feed-list { grid-template-columns: 1fr; }
+    @media (max-width: 640px) {
+      .container { padding: 14px; }
+      .info-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
 
-  <!-- PANTALLA DE PIN -->
-  <div class="pin-overlay" id="pinOverlay">
-    <div class="pin-box">
-      <div class="pin-logo-wrap">
-        <img src="CW_BCO_HORIZONTAL.png" alt="CENTR☆L WINGS" onerror="this.outerHTML='<strong style=color:#fff>CENTR☆L WINGS</strong>'" />
-      </div>
-      <h2>Centro de Mando</h2>
-      <p>Acceso exclusivo gerencia · Ingresa tu PIN</p>
-      <input type="password" id="pinInput" class="pin-input" maxlength="6" placeholder="••••" inputmode="numeric" />
-      <button type="button" class="pin-btn" id="pinSubmit">Desbloquear Tablero</button>
-      <div class="pin-err" id="pinErr"></div>
-    </div>
-  </div>
-
-  <div class="container">
-    <!-- ENCABEZADO -->
-    <header class="topbar">
-      <div class="topbar-left">
-        <img src="CW_BCO_HORIZONTAL.png" alt="CENTR☆L WINGS" onerror="this.outerHTML='<strong style=font-size:1.3rem>CENTR☆L WINGS</strong>'" />
-        <div class="topbar-title">
-          <h1>Marcador Final · Métricas</h1>
-          <div class="status-line">
-            <span class="live-dot" id="liveDot"></span>
-            <span id="statusText">Conectando con Google Sheets...</span>
-          </div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">C☆W</div>
+        <div class="brand-title">
+          <h1>Panel Ejecutivo de Experiencia</h1>
+          <p>Central Wings · Control de Servicio, Líderes y Base de Clientes</p>
         </div>
       </div>
-
       <div class="topbar-actions">
-        <button type="button" class="top-btn" id="demoToggleBtn">Modo Demo</button>
-        <button type="button" class="top-btn" id="refreshBtn">↻ Actualizar</button>
-        <button type="button" class="top-btn" id="lockBtn">🔒 Bloquear</button>
+        <span id="statusSync" class="badge badge-gray">Cargando datos...</span>
+        <button class="btn btn-primary" onclick="cargarDatos()">↻ Actualizar</button>
       </div>
-    </header>
+    </div>
+  </header>
 
-    <!-- FILTROS -->
-    <section class="filters-card">
-      <div class="filter-group dates-quick">
-        <label>Rango Rápido</label>
-        <div class="quick-dates">
-          <button type="button" class="qdate-btn" data-range="today">Hoy</button>
-          <button type="button" class="qdate-btn" data-range="7">7 días</button>
-          <button type="button" class="qdate-btn" data-range="30">30 días</button>
-          <button type="button" class="qdate-btn active" data-range="all">Todo</button>
-        </div>
+  <main class="container">
+
+    <!-- FILTROS GLOBALES -->
+    <section class="filter-bar">
+      <div class="field">
+        <label>Fecha desde</label>
+        <input type="date" id="gFechaInicio">
       </div>
-
-      <div class="filter-group">
-        <label>Desde</label>
-        <input type="date" id="dateFrom" />
+      <div class="field">
+        <label>Fecha hasta</label>
+        <input type="date" id="gFechaFin">
       </div>
-
-      <div class="filter-group">
-        <label>Hasta</label>
-        <input type="date" id="dateTo" />
-      </div>
-
-      <div class="filter-group">
-        <label>Sucursal</label>
-        <select id="filterBranch">
-          <option value="ALL">Todas</option>
-          <option value="ALTACIA">ALTACIA</option>
-          <option value="CENTROMAX">CENTROMAX</option>
-        </select>
-      </div>
-
-      <div class="filter-group">
+      <div class="field">
         <label>Mesero</label>
-        <select id="filterWaiter">
-          <option value="ALL">Todos los meseros</option>
+        <select id="gMesero"><option value="">Todos los meseros</option></select>
+      </div>
+      <div class="field">
+        <label>Líder que cobró</label>
+        <select id="gLider"><option value="">Todos los líderes</option></select>
+      </div>
+      <div class="field">
+        <label>Colonia / Origen</label>
+        <select id="gColonia"><option value="">Todas las colonias</option></select>
+      </div>
+      <div class="field">
+        <label>Tipo de comentario</label>
+        <select id="gTipo">
+          <option value="">Todos</option>
+          <option value="alerta">Alertas (Menor a Excelente)</option>
+          <option value="excelente">Solo Excelente (100%)</option>
+          <option value="con_comentario">Con comentario escrito</option>
+          <option value="con_sugerencia">Con sugerencia</option>
         </select>
       </div>
-
-      <div class="filter-group">
-        <label>Tipo de Respuesta</label>
-        <select id="filterRating">
-          <option value="ALL">Todas</option>
-          <option value="EXCELLENT">Solo Excelencia</option>
-          <option value="ALERTS">Alertas (Regular / Malo)</option>
-          <option value="NO_REC">No recomienda / Tal vez</option>
-        </select>
-      </div>
-
-      <div class="filter-group">
-        <label>¿Cómo se enteró?</label>
-        <select id="filterChannel">
-          <option value="ALL">Todos los canales</option>
-          <option value="Ya nos había visitado">Ya nos había visitado</option>
-          <option value="Redes Sociales/Radio">Redes Sociales / Radio</option>
-          <option value="Recomendación">Recomendación</option>
-          <option value="Otra sucursal">Otra sucursal</option>
-          <option value="Pasando por la plaza">Pasando por la plaza</option>
-          <option value="Otra">Otra</option>
-        </select>
-      </div>
+      <button class="btn" onclick="limpiarFiltrosGlobales()">Limpiar</button>
     </section>
 
-    <!-- KPIs -->
+    <!-- KPIS -->
     <section class="kpi-grid">
       <div class="kpi-card">
-        <div class="kpi-label">Total Encuestas</div>
+        <div class="kpi-label">Encuestas recibidas</div>
         <div class="kpi-value" id="kpiTotal">0</div>
-        <div class="kpi-sub">En el rango activo</div>
+        <div class="kpi-sub" id="kpiRepiten">0% clientes recurrentes</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">Índice Excelencia</div>
-        <div class="kpi-value" id="kpiExcelencia">0%</div>
-        <div class="kpi-sub">Alimentos, Bebidas y Servicio</div>
+        <div class="kpi-label">Alimentos · Excelente</div>
+        <div class="kpi-value" id="kpiAlimentos">0%</div>
+        <div class="kpi-sub">Calificación máxima</div>
       </div>
-      <div class="kpi-card gold">
-        <div class="kpi-label">Recomendación</div>
-        <div class="kpi-value" id="kpiRecomienda">0%</div>
-        <div class="kpi-sub">Definitivamente + Probablemente</div>
+      <div class="kpi-card">
+        <div class="kpi-label">Bebidas · Excelente</div>
+        <div class="kpi-value" id="kpiBebidas">0%</div>
+        <div class="kpi-sub">Calificación máxima</div>
       </div>
-      <div class="kpi-card gold">
-        <div class="kpi-label">Recurrentes</div>
-        <div class="kpi-value" id="kpiRecurrentes">0%</div>
-        <div class="kpi-sub">Ya nos habían visitado</div>
+      <div class="kpi-card">
+        <div class="kpi-label">Servicio · Excelente</div>
+        <div class="kpi-value" id="kpiServicio">0%</div>
+        <div class="kpi-sub">Atención en mesa</div>
+      </div>
+      <div class="kpi-card alert">
+        <div class="kpi-label">Casos a revisar</div>
+        <div class="kpi-value" id="kpiAlertas">0</div>
+        <div class="kpi-sub">Alguna calificación &lt; Excelente</div>
       </div>
     </section>
 
     <!-- GRÁFICAS -->
     <section class="charts-grid">
-      <div class="chart-card">
-        <div class="chart-header">
-          <h3>Alimentos vs Bebidas vs Servicio</h3>
-          <span>Calificaciones</span>
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Desempeño por Área</div>
+            <div class="card-subtitle">Porcentaje en calificación Excelente</div>
+          </div>
         </div>
-        <div id="chartRatings"></div>
+        <div class="chart-box"><canvas id="chartAreas"></canvas></div>
       </div>
-
-      <div class="chart-card">
-        <div class="chart-header">
-          <h3>¿Cómo se enteraron?</h3>
-          <span>Origen de visitas</span>
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Encuestas por Líder</div>
+            <div class="card-subtitle">Volumen de encuestas cerradas por líder en turno</div>
+          </div>
         </div>
-        <div id="chartChannels"></div>
+        <div class="chart-box"><canvas id="chartLideres"></canvas></div>
       </div>
-
-      <div class="chart-card">
-        <div class="chart-header">
-          <h3>Redes Sociales y Radio</h3>
-          <span>Desglose por medio</span>
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">¿Cómo nos conocieron?</div>
+            <div class="card-subtitle">Canales de atracción de clientes</div>
+          </div>
         </div>
-        <div id="chartSocial"></div>
-      </div>
-
-      <div class="chart-card">
-        <div class="chart-header">
-          <h3>Nivel de Recomendación</h3>
-          <span>Lealtad de marca</span>
-        </div>
-        <div id="chartRecommend"></div>
-      </div>
-
-      <div class="chart-card">
-        <div class="chart-header">
-          <h3>Edad de Acompañantes</h3>
-          <span>Perfil por mesa</span>
-        </div>
-        <div id="chartAges"></div>
-      </div>
-
-      <div class="chart-card">
-        <div class="chart-header">
-          <h3>Volumen Diario</h3>
-          <span>Evolución de respuestas</span>
-        </div>
-        <div id="chartTrend"></div>
+        <div class="chart-box"><canvas id="chartOrigen"></canvas></div>
       </div>
     </section>
 
-    <!-- DETALLE Y VOZ DEL CLIENTE -->
-    <section class="wall-card">
-      <div class="chart-header" style="margin-bottom: 12px;">
-        <h3>Detalle por Mesa y Voz del Cliente</h3>
-        <span id="wallCount">0 registros</span>
+    <!-- MURO DE COMENTARIOS -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Comentarios y Retroalimentación de Clientes</div>
+          <div class="card-subtitle">Toca el <strong>nombre del cliente</strong> para abrir su tarjeta con teléfono, domicilio y contacto inmediato</div>
+        </div>
+        <span id="contadorComentarios" class="badge badge-green">0 registros</span>
       </div>
-      <div class="wall-tabs">
-        <button type="button" class="tab-btn active" data-tab="detalle">Detalle por Mesa / Mesero</button>
-        <button type="button" class="tab-btn" data-tab="promos">Promos y Cambios</button>
-        <button type="button" class="tab-btn" data-tab="motivos">Motivos (Quejas / Mejoras)</button>
-        <button type="button" class="tab-btn" data-tab="generales">Comentarios Generales</button>
-      </div>
-      <div class="feed-list" id="feedList"></div>
+      <div id="commentsContainer" class="comments-grid"></div>
     </section>
+
+    <!-- BASE DE DATOS DE CLIENTES Y DEMOGRAFÍA POR COLONIAS -->
+    <section class="card" id="seccionClientes">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Base de Datos de Clientes y Demografía por Colonia</div>
+          <div class="card-subtitle">Vista rápida completa de contacto, domicilio, líder y mesero sin abrir tarjeta por tarjeta</div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <span id="contadorBD" class="badge badge-gray">0 clientes</span>
+          <button class="btn" onclick="exportarCSV()">⬇ Exportar CSV</button>
+        </div>
+      </div>
+
+      <div style="margin-bottom:8px; font-size:11.5px; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.04em;">
+        Top Colonias / Visitantes (clic para filtrar):
+      </div>
+      <div id="topColonias" class="colonias-strip"></div>
+
+      <!-- FILTROS INDEPENDIENTES DE LA BASE DE DATOS -->
+      <div class="db-filters">
+        <div class="field">
+          <label>Buscador rápido</label>
+          <input type="text" id="dbBuscar" placeholder="Nombre, tel, calle, correo...">
+        </div>
+        <div class="field">
+          <label>Fecha desde</label>
+          <input type="date" id="dbFechaInicio">
+        </div>
+        <div class="field">
+          <label>Fecha hasta</label>
+          <input type="date" id="dbFechaFin">
+        </div>
+        <div class="field">
+          <label>Colonia / Origen</label>
+          <select id="dbColonia"><option value="">Todas las colonias</option></select>
+        </div>
+        <div class="field">
+          <label>Mesero</label>
+          <select id="dbMesero"><option value="">Todos</option></select>
+        </div>
+        <div class="field">
+          <label>Líder que cobró</label>
+          <select id="dbLider"><option value="">Todos</option></select>
+        </div>
+        <div class="field">
+          <label>Tipo de comentario</label>
+          <select id="dbTipo">
+            <option value="">Todos</option>
+            <option value="alerta">Con alerta (&lt; Excelente)</option>
+            <option value="excelente">Solo Excelente</option>
+            <option value="con_comentario">Con comentario</option>
+            <option value="con_sugerencia">Con sugerencia</option>
+            <option value="foraneo">Solo visitantes foráneos</option>
+          </select>
+        </div>
+        <button class="btn" style="justify-content:center;" onclick="limpiarFiltrosBD()">Limpiar BD</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Cliente</th>
+              <th>Teléfono</th>
+              <th>Correo</th>
+              <th>Calle y Número</th>
+              <th>Colonia / Origen</th>
+              <th>Nacimiento</th>
+              <th>Acompañantes</th>
+              <th>Mesa / Mesero</th>
+              <th>Líder</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyClientes"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL TARJETA DE CLIENTE -->
+  <div class="modal-backdrop" id="modalCliente" onclick="cerrarModalFondo(event)">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h2 id="mNombre">Nombre del Cliente</h2>
+          <p id="mMeta">Detalle de visita</p>
+        </div>
+        <button class="modal-close" onclick="cerrarModal()">✕</button>
+      </div>
+      <div class="modal-body" id="mBody"></div>
+    </div>
   </div>
 
   <script>
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyLSkVuisTmbwT-_ZyFmH9FwbHzzRlak49E2FpQdiojAlzIUDh5orfu9bjIHwkNrKWq/exec";
-    const DASHBOARD_PIN = "2026";
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby73P_UAi6m-Be9nw3MKWRXMVM6JflxOnOXIv4kt0v0oWTiCIZJ5Ets-2mf_lbzFwYuLw/exec';
 
-    // PIN
-    const pinOverlay = document.getElementById("pinOverlay");
-    const pinInput = document.getElementById("pinInput");
-    const pinErr = document.getElementById("pinErr");
-    if (sessionStorage.getItem("cw_dash_auth") === "1") pinOverlay.classList.add("hidden");
+    let rawData = [];
+    let filteredGlobal = [];
+    let filteredBD = [];
+    let chartAreas = null;
+    let chartLideres = null;
+    let chartOrigen = null;
 
-    function checkPin() {
-      if (pinInput.value.trim() === DASHBOARD_PIN) {
-        sessionStorage.setItem("cw_dash_auth", "1");
-        pinOverlay.classList.add("hidden");
-        pinInput.value = "";
-        pinErr.textContent = "";
-      } else {
-        pinErr.textContent = "PIN incorrecto. Intenta de nuevo.";
-        pinInput.value = "";
-        pinInput.focus();
-      }
-    }
-    document.getElementById("pinSubmit").addEventListener("click", checkPin);
-    pinInput.addEventListener("keydown", e => { if (e.key === "Enter") checkPin(); });
-    document.getElementById("lockBtn").addEventListener("click", () => {
-      sessionStorage.removeItem("cw_dash_auth");
-      pinOverlay.classList.remove("hidden");
-      pinInput.focus();
-    });
-
-    // Estado y Charts
-    let liveData = [];
-    let demoMode = false;
-    let currentTab = "detalle";
-    let chartRatings, chartChannels, chartSocial, chartRecommend, chartAges, chartTrend;
-
-    const commonAnim = {
-      enabled: true, easing: "easeinout", speed: 750,
-      dynamicAnimation: { enabled: true, speed: 550 }
-    };
-
-    const darkGrid = { borderColor: "#232d38", strokeDashArray: 4 };
-    const darkTooltip = { theme: "dark" };
-
-    function esc(str) {
-      return String(str || "").replace(/[&<>"']/g, m => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[m]));
-    }
-
-    function initCharts() {
-      chartRatings = new ApexCharts(document.querySelector("#chartRatings"), {
-        chart: { type: "bar", height: 280, toolbar: { show: false }, animations: commonAnim, background: "transparent", foreColor: "#94a3b8", fontFamily: "inherit" },
-        grid: darkGrid,
-        tooltip: darkTooltip,
-        plotOptions: { bar: { borderRadius: 5, columnWidth: "62%" } },
-        colors: ["#00c86b", "#38bdf8", "#f59e0b", "#ef4444"],
-        dataLabels: { enabled: true, style: { fontSize: "11px", colors: ["#0a0d10"] } },
-        xaxis: { categories: ["Alimentos", "Bebidas", "Servicio"], axisBorder: { color: "#232d38" }, axisTicks: { color: "#232d38" } },
-        legend: { position: "top", labels: { colors: "#cbd5e1" } },
-        series: [
-          { name: "Excelente", data: [0, 0, 0] },
-          { name: "Bueno", data: [0, 0, 0] },
-          { name: "Regular", data: [0, 0, 0] },
-          { name: "Malo", data: [0, 0, 0] }
-        ]
-      });
-      chartRatings.render();
-
-      chartChannels = new ApexCharts(document.querySelector("#chartChannels"), {
-        chart: { type: "bar", height: 280, toolbar: { show: false }, animations: commonAnim, background: "transparent", foreColor: "#94a3b8", fontFamily: "inherit" },
-        grid: darkGrid,
-        tooltip: darkTooltip,
-        plotOptions: { bar: { horizontal: true, borderRadius: 5, distributed: true } },
-        colors: ["#00c86b", "#00703c", "#d4af37", "#38bdf8", "#a855f7", "#64748b"],
-        legend: { show: false },
-        dataLabels: { enabled: true, style: { colors: ["#ffffff"] } },
-        xaxis: { categories: [], axisBorder: { color: "#232d38" }, axisTicks: { color: "#232d38" } },
-        series: [{ name: "Clientes", data: [] }]
-      });
-      chartChannels.render();
-
-      chartSocial = new ApexCharts(document.querySelector("#chartSocial"), {
-        chart: { type: "bar", height: 265, toolbar: { show: false }, animations: commonAnim, background: "transparent", foreColor: "#94a3b8", fontFamily: "inherit" },
-        grid: darkGrid,
-        tooltip: darkTooltip,
-        plotOptions: { bar: { borderRadius: 5, columnWidth: "52%", distributed: true } },
-        colors: ["#e2e8f0", "#3b82f6", "#ec4899", "#d4af37", "#00c86b"],
-        legend: { show: false },
-        dataLabels: { enabled: true, style: { colors: ["#0a0d10"] } },
-        xaxis: { categories: ["TikTok", "Facebook", "Instagram", "Foodie", "Radio"], axisBorder: { color: "#232d38" }, axisTicks: { color: "#232d38" } },
-        series: [{ name: "Menciones", data: [0, 0, 0, 0, 0] }]
-      });
-      chartSocial.render();
-
-      chartRecommend = new ApexCharts(document.querySelector("#chartRecommend"), {
-        chart: { type: "donut", height: 265, animations: commonAnim, background: "transparent", foreColor: "#cbd5e1", fontFamily: "inherit" },
-        tooltip: darkTooltip,
-        stroke: { colors: ["#12171d"], width: 2 },
-        labels: ["Definitivamente sí", "Probablemente sí", "Tal vez", "No"],
-        colors: ["#00c86b", "#38bdf8", "#f59e0b", "#ef4444"],
-        legend: { position: "bottom", labels: { colors: "#cbd5e1" } },
-        plotOptions: {
-          pie: {
-            donut: {
-              size: "64%",
-              labels: {
-                show: true,
-                name: { color: "#94a3b8" },
-                value: { color: "#ffffff", fontWeight: 800 },
-                total: { show: true, label: "Total", color: "#d4af37" }
-              }
+    function normalizarRegistro(r, idx) {
+      const get = (...keys) => {
+        for (const k of keys) {
+          for (const rk of Object.keys(r)) {
+            if (rk.toLowerCase().includes(k)) {
+              const val = r[rk];
+              if (val !== undefined && val !== null && String(val).trim() !== '') return String(val).trim();
             }
           }
-        },
-        series: [0, 0, 0, 0]
-      });
-      chartRecommend.render();
+        }
+        return '';
+      };
 
-      chartAges = new ApexCharts(document.querySelector("#chartAges"), {
-        chart: { type: "bar", height: 265, toolbar: { show: false }, animations: commonAnim, background: "transparent", foreColor: "#94a3b8", fontFamily: "inherit" },
-        grid: darkGrid,
-        tooltip: darkTooltip,
-        plotOptions: { bar: { borderRadius: 5, columnWidth: "54%" } },
-        colors: ["#d4af37"],
-        dataLabels: { enabled: true, style: { colors: ["#0a0d10"] } },
-        xaxis: { categories: ["<12", "12-17", "18-25", "26-35", "36-45", "46-59", "60+", "Solo(a)"], axisBorder: { color: "#232d38" }, axisTicks: { color: "#232d38" } },
-        series: [{ name: "Mesas", data: [0, 0, 0, 0, 0, 0, 0, 0] }]
-      });
-      chartAges.render();
+      const fechaRaw = get('marca temporal', 'fecha_registro', 'timestamp', 'fecha');
+      const fechaObj = fechaRaw ? new Date(fechaRaw) : null;
+      const fechaISO = (fechaObj && !isNaN(fechaObj)) ? fechaObj.toISOString().slice(0, 10) : '';
 
-      chartTrend = new ApexCharts(document.querySelector("#chartTrend"), {
-        chart: { type: "area", height: 265, toolbar: { show: false }, animations: commonAnim, background: "transparent", foreColor: "#94a3b8", fontFamily: "inherit" },
-        grid: darkGrid,
-        tooltip: darkTooltip,
-        colors: ["#00c86b"],
-        stroke: { curve: "smooth", width: 3 },
-        fill: { type: "gradient", gradient: { shadeIntensity: 1, opacityFrom: 0.42, opacityTo: 0.04 } },
-        dataLabels: { enabled: true, style: { colors: ["#ffffff"] }, background: { enabled: true, foreColor: "#0a0d10", borderRadius: 4, borderWidth: 0 } },
-        xaxis: { categories: [], axisBorder: { color: "#232d38" }, axisTicks: { color: "#232d38" } },
-        series: [{ name: "Encuestas", data: [] }]
-      });
-      chartTrend.render();
+      const alimentos = get('alimentos');
+      const bebidas = get('bebidas');
+      const servicio = get('servicio');
+      const esAlerta = [alimentos, bebidas, servicio].some(v => v && v.toLowerCase() !== 'excelente');
+      const colonia = get('colonia');
+      const esForaneo = colonia.toLowerCase().startsWith('foráneo') || colonia.toLowerCase().startsWith('foraneo');
+
+      return {
+        id: idx,
+        fechaObj,
+        fechaISO,
+        fechaTexto: (fechaObj && !isNaN(fechaObj))
+          ? fechaObj.toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric' })
+          : (fechaRaw || 'Sin fecha'),
+        mesa: get('mesa'),
+        mesero: get('mesero'),
+        lider: get('líder', 'lider'),
+        como_conocio: get('como nos conoc', 'como_conocio', 'conocio', 'origen'),
+        sub_como: get('sub_como', 'detalle origen', 'red social'),
+        visitas: get('visita'),
+        alimentos,
+        motivo_alimentos: get('motivo_alimentos', 'motivo alimentos'),
+        bebidas,
+        motivo_bebidas: get('motivo_bebidas', 'motivo bebidas'),
+        servicio,
+        motivo_servicio: get('motivo_servicio', 'motivo servicio'),
+        sugerencia: get('sugerencia', 'promo'),
+        recomendaria: get('recomendar'),
+        nombre: get('nombre') || 'Cliente sin nombre',
+        nacimiento: get('nacimiento', 'cumple'),
+        telefono: get('tel', 'whats', 'cel'),
+        acompanantes: get('acompa', 'edades'),
+        calle_numero: get('calle', 'domicilio', 'direccion'),
+        colonia,
+        esForaneo,
+        correo: get('correo', 'email', 'mail'),
+        comentario: get('comentario'),
+        esAlerta
+      };
     }
 
-    async function loadLiveData() {
-      const status = document.getElementById("statusText");
-      status.textContent = "Sincronizando en vivo...";
+    async function cargarDatos() {
+      const badge = document.getElementById('statusSync');
+      badge.textContent = 'Sincronizando...';
+      badge.className = 'badge badge-amber';
       try {
         const res = await fetch(SCRIPT_URL);
         const json = await res.json();
-        liveData = Array.isArray(json) ? json : [];
-        status.textContent = `En vivo · ${liveData.length} encuestas · ${new Date().toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" })}`;
-        populateWaiterFilter(liveData);
-        renderDashboard();
-      } catch (err) {
-        status.textContent = "Error de conexión con Google Sheets";
-        console.error(err);
+        rawData = (Array.isArray(json) ? json : []).map(normalizarRegistro).reverse();
+        badge.textContent = `En línea · ${rawData.length} registros`;
+        badge.className = 'badge badge-green';
+      } catch (e) {
+        console.warn('Error cargando datos:', e);
+        badge.textContent = 'Error de conexión';
+        badge.className = 'badge badge-red';
+        rawData = [];
       }
+      poblarSelectores();
+      aplicarFiltrosGlobales();
+      aplicarFiltrosBD();
     }
 
-    function getDemoData() {
-      const branches = ["ALTACIA", "CENTROMAX"];
-      const waiters = ["Carlos", "Sofía", "Diego", "Valeria", "Luis"];
-      const channels = ["Pasando por la plaza", "Redes Sociales/Radio", "Ya nos había visitado", "Recomendación", "Otra sucursal"];
-      const socials = ["TikTok", "Facebook", "Instagram", "Foodie", "Radio"];
-      const ratings = ["Excelente", "Excelente", "Excelente", "Bueno", "Bueno", "Regular", "Malo"];
-      const recs = ["Definitivamente sí", "Definitivamente sí", "Probablemente sí", "Tal vez", "No"];
-      const ages = ["Menores de 12", "12 a 17 años", "18 a 25 años", "26 a 35 años", "36 a 45 años", "46 a 59 años", "60 años o más", "Vine solo(a)"];
-      const promos = ["2x1 en boneless los miércoles", "Combo familiar con papas y tarros", "Más salsas picantes", "Promo de cumpleaños"];
-      const reasons = ["Tardó un poco la orden por partido lleno", "Muy buen sabor pero llegaron tibias", "Mesero súper atento", "Faltó hielo en las bebidas"];
+    function poblarSelectores() {
+      const meseros = [...new Set(rawData.map(d => d.mesero).filter(Boolean))].sort();
+      const lideres = [...new Set(rawData.map(d => d.lider).filter(Boolean))].sort();
+      const colonias = [...new Set(rawData.map(d => d.colonia).filter(Boolean))].sort();
 
-      const arr = [];
-      const now = new Date();
-      for (let i = 0; i < 42; i++) {
-        const d = new Date(now);
-        d.setDate(now.getDate() - (i % 14));
-        const ch = channels[i % channels.length];
-        const a = ratings[(i * 3) % ratings.length];
-        const b = ratings[(i * 5) % ratings.length];
-        const s = ratings[(i * 2) % ratings.length];
-        arr.push({
-          "Fecha Registro": d.toISOString(),
-          "Sucursal": branches[i % 2],
-          "Mesa": String((i % 25) + 1),
-          "Mesero": waiters[i % waiters.length],
-          "Como se entero": ch,
-          "Detalle entero": ch === "Redes Sociales/Radio" ? socials[i % socials.length] : "",
-          "Visitas": ch === "Ya nos había visitado" ? "3 a 5 visitas" : "",
-          "Alimentos": a,
-          "Alimentos Por que": a === "Excelente" ? "" : reasons[i % reasons.length],
-          "Bebidas": b,
-          "Bebidas Por que": b === "Excelente" ? "" : reasons[(i + 1) % reasons.length],
-          "Servicio": s,
-          "Servicio Por que": s === "Excelente" ? "" : reasons[(i + 2) % reasons.length],
-          "Promo o Cambio": promos[i % promos.length],
-          "Recomienda": recs[i % recs.length],
-          "Recomienda Por que": reasons[(i + 3) % reasons.length],
-          "Nombre": `Cliente Demo ${i + 1}`,
-          "Telefono": "4770000000",
-          "Edades Acompanantes": ages[i % ages.length],
-          "Comentario General": i % 3 === 0 ? "Buen ambiente para ver los partidos." : ""
-        });
+      const fill = (id, list, placeholder) => {
+        const el = document.getElementById(id);
+        const prev = el.value;
+        el.innerHTML = `<option value="">${placeholder}</option>` +
+          list.map(v => `<option value="${v}">${v}</option>`).join('');
+        el.value = prev;
+      };
+
+      fill('gMesero', meseros, 'Todos los meseros');
+      fill('gLider', lideres, 'Todos los líderes');
+      fill('gColonia', colonias, 'Todas las colonias');
+      fill('dbMesero', meseros, 'Todos');
+      fill('dbLider', lideres, 'Todos');
+      fill('dbColonia', colonias, 'Todas las colonias');
+    }
+
+    function coincideTipo(d, tipo) {
+      if (!tipo) return true;
+      if (tipo === 'alerta') return d.esAlerta;
+      if (tipo === 'excelente') return !d.esAlerta && (d.alimentos || d.bebidas || d.servicio);
+      if (tipo === 'con_comentario') return Boolean(d.comentario || d.motivo_alimentos || d.motivo_bebidas || d.motivo_servicio);
+      if (tipo === 'con_sugerencia') return Boolean(d.sugerencia);
+      if (tipo === 'foraneo') return d.esForaneo;
+      return true;
+    }
+
+    function aplicarFiltrosGlobales() {
+      const ini = document.getElementById('gFechaInicio').value;
+      const fin = document.getElementById('gFechaFin').value;
+      const mesero = document.getElementById('gMesero').value;
+      const lider = document.getElementById('gLider').value;
+      const colonia = document.getElementById('gColonia').value;
+      const tipo = document.getElementById('gTipo').value;
+
+      filteredGlobal = rawData.filter(d => {
+        if (ini && d.fechaISO && d.fechaISO < ini) return false;
+        if (fin && d.fechaISO && d.fechaISO > fin) return false;
+        if (mesero && d.mesero !== mesero) return false;
+        if (lider && d.lider !== lider) return false;
+        if (colonia && d.colonia !== colonia) return false;
+        if (!coincideTipo(d, tipo)) return false;
+        return true;
+      });
+
+      renderKPIs();
+      renderCharts();
+      renderComentarios();
+    }
+
+    function limpiarFiltrosGlobales() {
+      ['gFechaInicio', 'gFechaFin', 'gMesero', 'gLider', 'gColonia', 'gTipo']
+        .forEach(id => document.getElementById(id).value = '');
+      aplicarFiltrosGlobales();
+    }
+
+    function pctExcelente(list, key) {
+      const valid = list.filter(d => d[key]);
+      if (!valid.length) return 0;
+      const exc = valid.filter(d => d[key].toLowerCase() === 'excelente').length;
+      return Math.round((exc / valid.length) * 100);
+    }
+
+    function renderKPIs() {
+      const total = filteredGlobal.length;
+      document.getElementById('kpiTotal').textContent = total;
+      document.getElementById('kpiAlimentos').textContent = pctExcelente(filteredGlobal, 'alimentos') + '%';
+      document.getElementById('kpiBebidas').textContent = pctExcelente(filteredGlobal, 'bebidas') + '%';
+      document.getElementById('kpiServicio').textContent = pctExcelente(filteredGlobal, 'servicio') + '%';
+      document.getElementById('kpiAlertas').textContent = filteredGlobal.filter(d => d.esAlerta).length;
+
+      const recurrentes = filteredGlobal.filter(d => d.visitas && !d.visitas.toLowerCase().includes('primera') && d.visitas !== '1').length;
+      const pctRec = total ? Math.round((recurrentes / total) * 100) : 0;
+      document.getElementById('kpiRepiten').textContent = `${pctRec}% clientes recurrentes`;
+    }
+
+    function renderCharts() {
+      if (chartAreas) chartAreas.destroy();
+      chartAreas = new Chart(document.getElementById('chartAreas'), {
+        type: 'bar',
+        data: {
+          labels: ['Alimentos', 'Bebidas', 'Servicio'],
+          datasets: [{
+            label: '% Excelente',
+            data: [
+              pctExcelente(filteredGlobal, 'alimentos'),
+              pctExcelente(filteredGlobal, 'bebidas'),
+              pctExcelente(filteredGlobal, 'servicio')
+            ],
+            backgroundColor: ['#00703C', '#1D8A56', '#3AA670'],
+            borderRadius: 8,
+            maxBarThickness: 54
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true, max: 100, ticks: { callback: v => v + '%' } } }
+        }
+      });
+
+      const conteoLider = {};
+      filteredGlobal.forEach(d => {
+        const k = d.lider || 'Sin líder';
+        conteoLider[k] = (conteoLider[k] || 0) + 1;
+      });
+      if (chartLideres) chartLideres.destroy();
+      chartLideres = new Chart(document.getElementById('chartLideres'), {
+        type: 'bar',
+        data: {
+          labels: Object.keys(conteoLider),
+          datasets: [{
+            label: 'Encuestas',
+            data: Object.values(conteoLider),
+            backgroundColor: '#00703C',
+            borderRadius: 8,
+            maxBarThickness: 44
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { x: { beginAtZero: true, ticks: { precision: 0 } } }
+        }
+      });
+
+      const conteoOrigen = {};
+      filteredGlobal.forEach(d => {
+        const k = d.como_conocio || 'No especificado';
+        conteoOrigen[k] = (conteoOrigen[k] || 0) + 1;
+      });
+      if (chartOrigen) chartOrigen.destroy();
+      chartOrigen = new Chart(document.getElementById('chartOrigen'), {
+        type: 'doughnut',
+        data: {
+          labels: Object.keys(conteoOrigen),
+          datasets: [{
+            data: Object.values(conteoOrigen),
+            backgroundColor: ['#00703C', '#1E8E5A', '#4DB380', '#87CEAA', '#141A17', '#94A39B'],
+            borderWidth: 2,
+            borderColor: '#ffffff'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'right', labels: { boxWidth: 12, font: { size: 11.5 } } } }
+        }
+      });
+    }
+
+    function renderComentarios() {
+      const cont = document.getElementById('commentsContainer');
+      const conTexto = filteredGlobal.filter(d =>
+        d.comentario || d.sugerencia || d.motivo_alimentos || d.motivo_bebidas || d.motivo_servicio || d.esAlerta
+      );
+      document.getElementById('contadorComentarios').textContent = `${conTexto.length} registros`;
+
+      if (!conTexto.length) {
+        cont.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">No hay comentarios o alertas con los filtros actuales.</div>';
+        return;
       }
-      return arr;
+
+      cont.innerHTML = conTexto.map(d => {
+        const motivos = [
+          d.motivo_alimentos ? `Alimentos: ${d.motivo_alimentos}` : '',
+          d.motivo_bebidas ? `Bebidas: ${d.motivo_bebidas}` : '',
+          d.motivo_servicio ? `Servicio: ${d.motivo_servicio}` : ''
+        ].filter(Boolean).join(' · ');
+
+        return `
+          <article class="comment-card ${d.esAlerta ? 'is-alert' : 'is-great'}">
+            <div class="comment-top">
+              <div>
+                <button class="client-link" onclick="abrirModalCliente(${d.id})">${d.nombre}</button>
+                <div class="comment-meta">
+                  ${d.fechaTexto} · Mesa ${d.mesa || '-'}<br>
+                  Mesero: ${d.mesero || '-'} · Líder: ${d.lider || '-'}
+                </div>
+              </div>
+              <span class="badge ${d.esAlerta ? 'badge-red' : 'badge-green'}">
+                ${d.esAlerta ? 'Revisar' : 'Excelente'}
+              </span>
+            </div>
+            ${d.comentario ? `<div class="comment-body">"${d.comentario}"</div>` : ''}
+            ${motivos ? `<div class="comment-reason"><strong>Detalle de baja calificación:</strong> ${motivos}</div>` : ''}
+            ${d.sugerencia ? `<div class="comment-sugg"><strong>Sugerencia:</strong> ${d.sugerencia}</div>` : ''}
+          </article>
+        `;
+      }).join('');
     }
 
-    function populateWaiterFilter(source) {
-      const sel = document.getElementById("filterWaiter");
-      const current = sel.value;
-      const waiters = Array.from(new Set(
-        source.map(r => (r["Mesero"] || "").trim()).filter(Boolean)
-      )).sort();
+    /* TOP COLONIAS Y BASE DE DATOS */
+    function renderTopColonias() {
+      const counts = {};
+      rawData.forEach(d => {
+        if (d.colonia) counts[d.colonia] = (counts[d.colonia] || 0) + 1;
+      });
+      const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 14);
+      const activeCol = document.getElementById('dbColonia').value;
+      const cont = document.getElementById('topColonias');
 
-      sel.innerHTML = `<option value="ALL">Todos los meseros</option>` +
-        waiters.map(w => `<option value="${esc(w)}">${esc(w)}</option>`).join("");
+      if (!sorted.length) {
+        cont.innerHTML = '<span style="font-size:12px; color:var(--text-muted);">Aún no hay colonias registradas.</span>';
+        return;
+      }
 
-      if (waiters.includes(current)) sel.value = current;
+      cont.innerHTML = sorted.map(([col, num]) => `
+        <button class="colonia-pill ${activeCol === col ? 'active' : ''}" onclick="filtrarPorColonia('${col.replace(/'/g, "\\'")}')">
+          ${col} <span>${num}</span>
+        </button>
+      `).join('');
     }
 
-    function parseDateSafe(val) {
-      if (!val) return null;
-      const d = new Date(val);
-      return isNaN(d.getTime()) ? null : d;
+    function filtrarPorColonia(col) {
+      const sel = document.getElementById('dbColonia');
+      sel.value = (sel.value === col) ? '' : col;
+      aplicarFiltrosBD();
     }
 
-    function getFilteredData() {
-      const source = demoMode ? getDemoData() : liveData;
-      const fromVal = document.getElementById("dateFrom").value;
-      const toVal = document.getElementById("dateTo").value;
-      const branchVal = document.getElementById("filterBranch").value;
-      const waiterVal = document.getElementById("filterWaiter").value;
-      const ratingVal = document.getElementById("filterRating").value;
-      const channelVal = document.getElementById("filterChannel").value;
+    function aplicarFiltrosBD() {
+      const q = document.getElementById('dbBuscar').value.trim().toLowerCase();
+      const ini = document.getElementById('dbFechaInicio').value;
+      const fin = document.getElementById('dbFechaFin').value;
+      const col = document.getElementById('dbColonia').value;
+      const mesero = document.getElementById('dbMesero').value;
+      const lider = document.getElementById('dbLider').value;
+      const tipo = document.getElementById('dbTipo').value;
 
-      const fromDate = fromVal ? new Date(fromVal + "T00:00:00") : null;
-      const toDate = toVal ? new Date(toVal + "T23:59:59") : null;
-
-      return source.filter(row => {
-        const d = parseDateSafe(row["Fecha Registro"]);
-        if (fromDate && d && d < fromDate) return false;
-        if (toDate && d && d > toDate) return false;
-
-        if (branchVal !== "ALL" && (row["Sucursal"] || "").toUpperCase() !== branchVal) return false;
-        if (waiterVal !== "ALL" && (row["Mesero"] || "").trim() !== waiterVal) return false;
-        if (channelVal !== "ALL" && row["Como se entero"] !== channelVal) return false;
-
-        const a = row["Alimentos"], b = row["Bebidas"], s = row["Servicio"], r = row["Recomienda"];
-        if (ratingVal === "EXCELLENT") {
-          if (!(a === "Excelente" && b === "Excelente" && s === "Excelente")) return false;
-        } else if (ratingVal === "ALERTS") {
-          const isBad = v => v === "Regular" || v === "Malo";
-          if (!(isBad(a) || isBad(b) || isBad(s))) return false;
-        } else if (ratingVal === "NO_REC") {
-          if (!(r === "No" || r === "Tal vez")) return false;
+      filteredBD = rawData.filter(d => {
+        if (ini && d.fechaISO && d.fechaISO < ini) return false;
+        if (fin && d.fechaISO && d.fechaISO > fin) return false;
+        if (col && d.colonia !== col) return false;
+        if (mesero && d.mesero !== mesero) return false;
+        if (lider && d.lider !== lider) return false;
+        if (!coincideTipo(d, tipo)) return false;
+        if (q) {
+          const blob = `${d.nombre} ${d.telefono} ${d.correo} ${d.calle_numero} ${d.colonia} ${d.mesero} ${d.lider} ${d.comentario}`.toLowerCase();
+          if (!blob.includes(q)) return false;
         }
         return true;
       });
+
+      renderTopColonias();
+      renderTablaBD();
     }
 
-    function animateValue(el, end, suffix = "") {
-      const start = parseInt(el.dataset.val || "0", 10);
-      el.dataset.val = end;
-      const duration = 450;
-      const startTime = performance.now();
-      function tick(now) {
-        const progress = Math.min((now - startTime) / duration, 1);
-        el.textContent = Math.round(start + (end - start) * progress) + suffix;
-        if (progress < 1) requestAnimationFrame(tick);
-      }
-      requestAnimationFrame(tick);
+    function limpiarFiltrosBD() {
+      ['dbBuscar', 'dbFechaInicio', 'dbFechaFin', 'dbColonia', 'dbMesero', 'dbLider', 'dbTipo']
+        .forEach(id => document.getElementById(id).value = '');
+      aplicarFiltrosBD();
     }
 
-    function renderDashboard() {
-      const rows = getFilteredData();
-      const total = rows.length;
-
-      let excCount = 0, totalRatings = 0, recPos = 0, recurrent = 0;
-      rows.forEach(r => {
-        ["Alimentos", "Bebidas", "Servicio"].forEach(k => {
-          if (r[k]) {
-            totalRatings++;
-            if (r[k] === "Excelente") excCount++;
-          }
-        });
-        if (r["Recomienda"] === "Definitivamente sí" || r["Recomienda"] === "Probablemente sí") recPos++;
-        if (r["Como se entero"] === "Ya nos había visitado") recurrent++;
-      });
-
-      animateValue(document.getElementById("kpiTotal"), total);
-      animateValue(document.getElementById("kpiExcelencia"), totalRatings ? Math.round((excCount / totalRatings) * 100) : 0, "%");
-      animateValue(document.getElementById("kpiRecomienda"), total ? Math.round((recPos / total) * 100) : 0, "%");
-      animateValue(document.getElementById("kpiRecurrentes"), total ? Math.round((recurrent / total) * 100) : 0, "%");
-
-      const countBy = (field, val) => rows.filter(r => r[field] === val).length;
-      chartRatings.updateSeries([
-        { name: "Excelente", data: [countBy("Alimentos", "Excelente"), countBy("Bebidas", "Excelente"), countBy("Servicio", "Excelente")] },
-        { name: "Bueno", data: [countBy("Alimentos", "Bueno"), countBy("Bebidas", "Bueno"), countBy("Servicio", "Bueno")] },
-        { name: "Regular", data: [countBy("Alimentos", "Regular"), countBy("Bebidas", "Regular"), countBy("Servicio", "Regular")] },
-        { name: "Malo", data: [countBy("Alimentos", "Malo"), countBy("Bebidas", "Malo"), countBy("Servicio", "Malo")] }
-      ]);
-
-      const chMap = {};
-      rows.forEach(r => {
-        const key = r["Como se entero"] || "Sin dato";
-        chMap[key] = (chMap[key] || 0) + 1;
-      });
-      const chEntries = Object.entries(chMap).sort((a, b) => b[1] - a[1]);
-      chartChannels.updateOptions({ xaxis: { categories: chEntries.map(e => e[0]) } });
-      chartChannels.updateSeries([{ name: "Clientes", data: chEntries.map(e => e[1]) }]);
-
-      const socialKeys = ["TikTok", "Facebook", "Instagram", "Foodie", "Radio"];
-      chartSocial.updateSeries([{
-        name: "Menciones",
-        data: socialKeys.map(k => rows.filter(r => r["Como se entero"] === "Redes Sociales/Radio" && r["Detalle entero"] === k).length)
-      }]);
-
-      chartRecommend.updateSeries(["Definitivamente sí", "Probablemente sí", "Tal vez", "No"].map(k => countBy("Recomienda", k)));
-
-      const ageKeys = ["Menores de 12", "12 a 17 años", "18 a 25 años", "26 a 35 años", "36 a 45 años", "46 a 59 años", "60 años o más", "Vine solo(a)"];
-      chartAges.updateSeries([{
-        name: "Mesas",
-        data: ageKeys.map(k => rows.filter(r => (r["Edades Acompanantes"] || "").includes(k)).length)
-      }]);
-
-      const dayMap = {};
-      rows.forEach(r => {
-        const d = parseDateSafe(r["Fecha Registro"]);
-        if (!d) return;
-        const key = d.toISOString().slice(0, 10);
-        dayMap[key] = (dayMap[key] || 0) + 1;
-      });
-      const sortedDays = Object.keys(dayMap).sort();
-      chartTrend.updateOptions({ xaxis: { categories: sortedDays.map(d => d.slice(5).replace("-", "/")) } });
-      chartTrend.updateSeries([{ name: "Encuestas", data: sortedDays.map(d => dayMap[d]) }]);
-
-      renderWall(rows);
+    function limpiarTel(tel) {
+      return String(tel || '').replace(/\D/g, '');
     }
 
-    function renderWall(rows) {
-      const feed = document.getElementById("feedList");
-      const reversed = rows.slice().reverse();
+    function renderTablaBD() {
+      const tbody = document.getElementById('tbodyClientes');
+      document.getElementById('contadorBD').textContent = `${filteredBD.length} clientes`;
 
-      if (currentTab === "detalle") {
-        document.getElementById("wallCount").textContent = `${reversed.length} encuestas`;
-        if (reversed.length === 0) {
-          feed.innerHTML = `<div class="empty-state">No hay encuestas con los filtros actuales.</div>`;
-          return;
-        }
-        feed.innerHTML = reversed.map(r => {
-          const d = parseDateSafe(r["Fecha Registro"]);
-          const dateStr = d ? d.toLocaleString("es-MX", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
-          const rec = r["Recomienda"] || "-";
-          const tone = (rec === "No") ? "red" : (rec === "Tal vez" ? "amber" : "green");
-          const mesa = r["Mesa"] ? `Mesa ${esc(r["Mesa"])}` : "Sin mesa";
-          const mesero = r["Mesero"] ? esc(r["Mesero"]) : "Sin mesero";
-
-          const motivos = [
-            r["Alimentos Por que"] ? `<strong>Alimentos:</strong> ${esc(r["Alimentos Por que"])}` : "",
-            r["Bebidas Por que"] ? `<strong>Bebidas:</strong> ${esc(r["Bebidas Por que"])}` : "",
-            r["Servicio Por que"] ? `<strong>Servicio:</strong> ${esc(r["Servicio Por que"])}` : "",
-            r["Promo o Cambio"] ? `<strong>Promo/Cambio:</strong> ${esc(r["Promo o Cambio"])}` : "",
-            r["Comentario General"] ? `<strong>Comentario:</strong> ${esc(r["Comentario General"])}` : ""
-          ].filter(Boolean).join("<br/>");
-
-          return `
-            <div class="feed-item">
-              <div class="feed-meta">
-                <span>${esc(r["Sucursal"] || "CW")} · ${dateStr}</span>
-                <span class="badge ${tone}">${esc(rec)}</span>
-              </div>
-              <div class="staff-pill">🍽️ ${mesa} · 👤 ${mesero}</div>
-              <div class="detail-grid">
-                <div class="detail-box"><strong>Alimentos</strong>${esc(r["Alimentos"] || "-")}</div>
-                <div class="detail-box"><strong>Bebidas</strong>${esc(r["Bebidas"] || "-")}</div>
-                <div class="detail-box"><strong>Servicio</strong>${esc(r["Servicio"] || "-")}</div>
-              </div>
-              <p class="feed-text" style="font-size:0.82rem;">
-                <strong>Cliente:</strong> ${esc(r["Nombre"] || "Anónimo")} ${r["Telefono"] ? `(${esc(r["Telefono"])})` : ""}<br/>
-                ${motivos}
-              </p>
-            </div>
-          `;
-        }).join("");
+      if (!filteredBD.length) {
+        tbody.innerHTML = '<tr><td colspan="11" class="empty-state">No se encontraron clientes con estos filtros.</td></tr>';
         return;
       }
 
-      const items = [];
-      reversed.forEach(r => {
-        const d = parseDateSafe(r["Fecha Registro"]);
-        const dateStr = d ? d.toLocaleDateString("es-MX", { day: "2-digit", month: "short" }) : "";
-        const branch = r["Sucursal"] || "CW";
-        const staffTag = `Mesa ${r["Mesa"] || "-"} · ${r["Mesero"] || "-"}`;
+      tbody.innerHTML = filteredBD.map(d => {
+        const telNum = limpiarTel(d.telefono);
+        const waHref = telNum ? `https://wa.me/52${telNum.slice(-10)}` : '';
+        return `
+          <tr>
+            <td style="white-space:nowrap;">${d.fechaTexto}</td>
+            <td>
+              <button class="client-link" style="font-size:13px;" onclick="abrirModalCliente(${d.id})">${d.nombre}</button>
+            </td>
+            <td style="white-space:nowrap;">
+              ${telNum ? `<a class="tel-link" href="${waHref}" target="_blank" title="Abrir WhatsApp">${d.telefono}</a>` : '-'}
+            </td>
+            <td>${d.correo || '-'}</td>
+            <td>${d.calle_numero || '-'}</td>
+            <td>
+              ${d.colonia ? `<span class="badge ${d.esForaneo ? 'badge-blue' : 'badge-gray'}">${d.colonia}</span>` : '-'}
+            </td>
+            <td style="white-space:nowrap;">${d.nacimiento || '-'}</td>
+            <td>${d.acompanantes || '-'}</td>
+            <td>M.${d.mesa || '-'} · ${d.mesero || '-'}</td>
+            <td>${d.lider || '-'}</td>
+            <td>
+              <span class="badge ${d.esAlerta ? 'badge-red' : 'badge-green'}">
+                ${d.esAlerta ? 'Alerta' : 'Excelente'}
+              </span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
 
-        if (currentTab === "promos" && r["Promo o Cambio"]) {
-          items.push({ dateStr, branch, staffTag, tag: "Promo / Cambio", tone: "green", text: r["Promo o Cambio"] });
-        } else if (currentTab === "motivos") {
-          [
-            { k: "Alimentos", pq: "Alimentos Por que" },
-            { k: "Bebidas", pq: "Bebidas Por que" },
-            { k: "Servicio", pq: "Servicio Por que" },
-            { k: "Recomienda", pq: "Recomienda Por que" }
-          ].forEach(m => {
-            if (r[m.pq]) {
-              const val = r[m.k] || "";
-              const tone = (val === "Malo" || val === "No") ? "red" : (val === "Regular" || val === "Tal vez" ? "amber" : "green");
-              items.push({ dateStr, branch, staffTag, tag: `${m.k}: ${val}`, tone, text: r[m.pq] });
-            }
-          });
-        } else if (currentTab === "generales" && r["Comentario General"]) {
-          items.push({ dateStr, branch, staffTag, tag: r["Nombre"] || "Cliente", tone: "green", text: r["Comentario General"] });
-        }
-      });
+    /* MODAL TARJETA DE CLIENTE */
+    function abrirModalCliente(id) {
+      const d = rawData.find(x => x.id === id);
+      if (!d) return;
 
-      document.getElementById("wallCount").textContent = `${items.length} registros`;
-      if (items.length === 0) {
-        feed.innerHTML = `<div class="empty-state">No hay respuestas en esta pestaña con los filtros actuales.</div>`;
-        return;
-      }
+      document.getElementById('mNombre').textContent = d.nombre;
+      document.getElementById('mMeta').textContent =
+        `Visita: ${d.fechaTexto} · Mesa ${d.mesa || '-'} · Mesero: ${d.mesero || '-'} · Líder: ${d.lider || '-'}`;
 
-      feed.innerHTML = items.map(it => `
-        <div class="feed-item">
-          <div class="feed-meta">
-            <span>${esc(it.branch)} · ${it.dateStr}</span>
-            <span class="badge ${it.tone}">${esc(it.tag)}</span>
-          </div>
-          <div class="staff-pill">🍽️ ${esc(it.staffTag)}</div>
-          <p class="feed-text">${esc(it.text)}</p>
+      const telNum = limpiarTel(d.telefono);
+      const waMsg = encodeURIComponent(`Hola ${d.nombre}, te saludamos desde Gerencia de Central Wings agradeciendo tu visita y tus comentarios.`);
+      const waUrl = telNum ? `https://wa.me/52${telNum.slice(-10)}?text=${waMsg}` : '';
+
+      document.getElementById('mBody').innerHTML = `
+        <div class="info-grid">
+          <div class="info-item"><span>Teléfono / WhatsApp</span><strong>${d.telefono || 'No proporcionado'}</strong></div>
+          <div class="info-item"><span>Correo electrónico</span><strong>${d.correo || 'No proporcionado'}</strong></div>
+          <div class="info-item"><span>Calle y Número</span><strong>${d.calle_numero || 'No proporcionado'}</strong></div>
+          <div class="info-item"><span>Colonia / Origen</span><strong>${d.colonia || 'No proporcionada'}</strong></div>
+          <div class="info-item"><span>Fecha de Nacimiento</span><strong>${d.nacimiento || 'No proporcionada'}</strong></div>
+          <div class="info-item"><span>Acompañantes y Visitas</span><strong>${d.acompanantes || '-'} · ${d.visitas || '-'}</strong></div>
+          <div class="info-item"><span>Mesero que atendió</span><strong>${d.mesero || '-'}</strong></div>
+          <div class="info-item"><span>Líder que cobró</span><strong>${d.lider || '-'}</strong></div>
         </div>
-      `).join("");
+
+        <div class="info-grid" style="grid-template-columns: repeat(3, 1fr);">
+          <div class="info-item"><span>Alimentos</span><strong>${d.alimentos || '-'}</strong></div>
+          <div class="info-item"><span>Bebidas</span><strong>${d.bebidas || '-'}</strong></div>
+          <div class="info-item"><span>Servicio</span><strong>${d.servicio || '-'}</strong></div>
+        </div>
+
+        ${(d.motivo_alimentos || d.motivo_bebidas || d.motivo_servicio) ? `
+          <div class="comment-reason">
+            <strong>Motivos reportados:</strong><br>
+            ${d.motivo_alimentos ? `• Alimentos: ${d.motivo_alimentos}<br>` : ''}
+            ${d.motivo_bebidas ? `• Bebidas: ${d.motivo_bebidas}<br>` : ''}
+            ${d.motivo_servicio ? `• Servicio: ${d.motivo_servicio}` : ''}
+          </div>
+        ` : ''}
+
+        ${d.comentario ? `<div class="info-item"><span>Comentario general</span><strong>"${d.comentario}"</strong></div>` : ''}
+        ${d.sugerencia ? `<div class="comment-sugg"><strong>Sugerencia de promo/producto:</strong> ${d.sugerencia}</div>` : ''}
+
+        <div class="modal-actions">
+          ${telNum ? `<a class="btn btn-wa" href="${waUrl}" target="_blank">💬 Enviar WhatsApp</a>` : ''}
+          ${telNum ? `<a class="btn" href="tel:${telNum}">📞 Llamar</a>` : ''}
+          ${d.correo ? `<a class="btn" href="mailto:${d.correo}">✉ Enviar correo</a>` : ''}
+        </div>
+      `;
+
+      document.getElementById('modalCliente').classList.add('open');
     }
 
-    // Eventos filtros
-    document.querySelectorAll(".qdate-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".qdate-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        const range = btn.dataset.range;
-        const fromEl = document.getElementById("dateFrom");
-        const toEl = document.getElementById("dateTo");
-        const today = new Date();
-        const fmt = d => d.toISOString().slice(0, 10);
+    function cerrarModal() {
+      document.getElementById('modalCliente').classList.remove('open');
+    }
+    function cerrarModalFondo(e) {
+      if (e.target.id === 'modalCliente') cerrarModal();
+    }
 
-        if (range === "all") { fromEl.value = ""; toEl.value = ""; }
-        else if (range === "today") { fromEl.value = fmt(today); toEl.value = fmt(today); }
-        else {
-          const past = new Date(today);
-          past.setDate(today.getDate() - parseInt(range, 10));
-          fromEl.value = fmt(past);
-          toEl.value = fmt(today);
-        }
-        renderDashboard();
-      });
-    });
+    function exportarCSV() {
+      const headers = [
+        'Fecha','Nombre','Telefono','Correo','Calle y Numero','Colonia / Origen',
+        'Nacimiento','Acompanantes','Mesa','Mesero','Lider','Alimentos','Bebidas',
+        'Servicio','Motivo Alimentos','Motivo Bebidas','Motivo Servicio','Comentario','Sugerencia'
+      ];
+      const rows = filteredBD.map(d => [
+        d.fechaTexto, d.nombre, d.telefono, d.correo, d.calle_numero, d.colonia,
+        d.nacimiento, d.acompanantes, d.mesa, d.mesero, d.lider, d.alimentos, d.bebidas,
+        d.servicio, d.motivo_alimentos, d.motivo_bebidas, d.motivo_servicio, d.comentario, d.sugerencia
+      ].map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(','));
 
-    ["dateFrom", "dateTo", "filterBranch", "filterWaiter", "filterRating", "filterChannel"].forEach(id => {
-      document.getElementById(id).addEventListener("change", () => {
-        if (id === "dateFrom" || id === "dateTo") {
-          document.querySelectorAll(".qdate-btn").forEach(b => b.classList.remove("active"));
-        }
-        renderDashboard();
-      });
-    });
+      const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `Clientes_CentralWings_${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+    }
 
-    document.querySelectorAll(".tab-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        currentTab = btn.dataset.tab;
-        renderWall(getFilteredData());
-      });
-    });
+    ['gFechaInicio', 'gFechaFin', 'gMesero', 'gLider', 'gColonia', 'gTipo']
+      .forEach(id => document.getElementById(id).addEventListener('change', aplicarFiltrosGlobales));
 
-    document.getElementById("refreshBtn").addEventListener("click", () => {
-      if (demoMode) renderDashboard();
-      else loadLiveData();
-    });
+    ['dbFechaInicio', 'dbFechaFin', 'dbColonia', 'dbMesero', 'dbLider', 'dbTipo']
+      .forEach(id => document.getElementById(id).addEventListener('change', aplicarFiltrosBD));
+    document.getElementById('dbBuscar').addEventListener('input', aplicarFiltrosBD);
 
-    document.getElementById("demoToggleBtn").addEventListener("click", (e) => {
-      demoMode = !demoMode;
-      e.target.classList.toggle("active-demo", demoMode);
-      e.target.textContent = demoMode ? "Demo Activo" : "Modo Demo";
-      document.getElementById("liveDot").style.background = demoMode ? "#d4af37" : "#00c86b";
-      document.getElementById("liveDot").style.boxShadow = demoMode ? "0 0 8px #d4af37" : "0 0 8px #00c86b";
-      const src = demoMode ? getDemoData() : liveData;
-      populateWaiterFilter(src);
-      document.getElementById("statusText").textContent = demoMode
-        ? "Modo Demo · 42 encuestas simuladas"
-        : `En vivo · ${liveData.length} encuestas`;
-      renderDashboard();
-    });
-
-    initCharts();
-    loadLiveData();
+    cargarDatos();
   </script>
 </body>
 </html>
