@@ -525,7 +525,7 @@
           <option value="ALL">Todas</option>
           <option value="ALTACIA">ALTACIA</option>
           <option value="CENTROMAX">CENTROMAX</option>
-          <option value="GALERIAS">GALERIAS</option>
+          <option value="GALERIAS">GALERÍAS</option>
         </select>
       </div>
 
@@ -699,6 +699,7 @@
 
     // Estado y Charts
     let liveData = [];
+    let demoDataCache = [];
     let currentFiltered = [];
     let demoMode = false;
     let currentTab = "detalle";
@@ -716,10 +717,10 @@
       }[m]));
     }
 
-    // Compatibilidad con filas nuevas (Colonia / Calle y Numero) y anteriores (Domicilio)
     function getColonia(r) { return String(r["Colonia"] || r["Domicilio"] || "").trim(); }
     function getCalle(r) { return String(r["Calle y Numero"] || "").trim(); }
     function getLider(r) { return String(r["Lider"] || "").trim(); }
+    function getActiveSource() { return demoMode ? demoDataCache : liveData; }
 
     function initCharts() {
       chartRatings = new ApexCharts(document.querySelector("#chartRatings"), {
@@ -816,7 +817,7 @@
         const json = await res.json();
         liveData = Array.isArray(json) ? json : [];
         status.textContent = `En vivo · ${liveData.length} encuestas · ${new Date().toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" })}`;
-        populateDynamicFilters(liveData);
+        refreshCascadingFilters();
         renderDashboard();
       } catch (err) {
         status.textContent = "Error de conexión con Google Sheets";
@@ -824,75 +825,176 @@
       }
     }
 
-    function getDemoData() {
-      const branches = ["ALTACIA", "CENTROMAX"];
-      const waiters = [
-        "ALEXANDER LÓPEZ", "ANDRÉS GARCÍA", "AIRAM AYALA", "CHARLY JUÁREZ",
-        "CHRISTIAN JARAMILLO", "HUGO ZACARÍAS", "MARIAN CAMPOS", "PAULINA GARCÍA", "XIMENA DE LA ROSA"
-      ];
-      const leaders = ["ANDRÉS GARCÍA", "ARTURO PADILLA", "FABIÁN ROJAS", "JAVIER MUÑOZ"];
-      const colonias = ["Jardines de Jerez", "Parques la Noria", "San Isidro", "Punta del Este", "León Moderno", "Jardines del Moral", "Foráneo - Guadalajara"];
-      const channels = ["Pasando por la plaza", "Redes Sociales/Radio", "Ya nos había visitado", "Recomendación", "Otra sucursal"];
-      const socials = ["TikTok", "Facebook", "Instagram", "Foodie", "Radio"];
-      const ratings = ["Excelente", "Excelente", "Excelente", "Bueno", "Bueno", "Regular", "Malo"];
-      const recs = ["Definitivamente sí", "Definitivamente sí", "Probablemente sí", "Tal vez", "No"];
-      const ages = ["Menores de 12", "12 a 17 años", "18 a 25 años", "26 a 35 años", "36 a 45 años", "46 a 59 años", "60 años o más", "Vine solo(a)"];
-      const promos = ["2x1 en boneless los miércoles", "Combo familiar con papas y tarros", "Más salsas picantes", "Promo de cumpleaños"];
-      const reasons = ["Tardó un poco la orden por partido lleno", "Buen sabor pero llegaron tibias", "Mesero súper atento", "Faltó hielo en las bebidas"];
-
-      const arr = [];
-      const now = new Date();
-      for (let i = 0; i < 42; i++) {
-        const d = new Date(now);
-        d.setDate(now.getDate() - (i % 14));
-        const ch = channels[i % channels.length];
-        const a = ratings[(i * 3) % ratings.length];
-        const b = ratings[(i * 5) % ratings.length];
-        const s = ratings[(i * 2) % ratings.length];
-        arr.push({
-          "Fecha Registro": d.toISOString(),
-          "Sucursal": branches[i % 2],
-          "Mesa": String((i % 25) + 1),
-          "Mesero": waiters[i % waiters.length],
-          "Lider": leaders[i % leaders.length],
-          "Como se entero": ch,
-          "Detalle entero": ch === "Redes Sociales/Radio" ? socials[i % socials.length] : "",
-          "Visitas": ch === "Ya nos había visitado" ? "3 a 5 visitas" : "",
-          "Alimentos": a,
-          "Alimentos Por que": a === "Excelente" ? "" : reasons[i % reasons.length],
-          "Bebidas": b,
-          "Bebidas Por que": b === "Excelente" ? "" : reasons[(i + 1) % reasons.length],
-          "Servicio": s,
-          "Servicio Por que": s === "Excelente" ? "" : reasons[(i + 2) % reasons.length],
-          "Promo o Cambio": promos[i % promos.length],
-          "Recomienda": recs[i % recs.length],
-          "Recomienda Por que": reasons[(i + 3) % reasons.length],
-          "Nombre": `Cliente Demo ${i + 1}`,
-          "Fecha Nacimiento": "1998-08-17",
-          "Telefono": `47712345${String(i).padStart(2, "0")}`,
-          "Correo": `cliente${i + 1}@ejemplo.com`,
-          "Calle y Numero": `Calle Ejemplo #${100 + i}`,
-          "Colonia": colonias[i % colonias.length],
-          "Edades Acompanantes": ages[i % ages.length],
-          "Comentario General": i % 3 === 0 ? "Buen ambiente para ver los partidos." : ""
-        });
+    // ================= GENERADOR DEMO ALEATORIO Y DISTINTO POR SUCURSAL =================
+    function pickWeighted(items) {
+      const total = items.reduce((acc, it) => acc + it.w, 0);
+      let r = Math.random() * total;
+      for (const it of items) {
+        r -= it.w;
+        if (r <= 0) return it.v;
       }
-      return arr;
+      return items[0].v;
     }
 
-    function populateDynamicFilters(source) {
+    function pickRandom(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function buildDemoData() {
+      const profiles = [
+        {
+          branch: "ALTACIA",
+          count: 34 + Math.floor(Math.random() * 10),
+          waiters: [
+            "ALEXANDER LÓPEZ", "ANDRÉS GARCÍA", "AIRAM AYALA", "CHARLY JUÁREZ",
+            "CHRISTIAN JARAMILLO", "HUGO ZACARÍAS", "MARIAN CAMPOS", "PAULINA GARCÍA", "XIMENA DE LA ROSA"
+          ],
+          leaders: ["ANDRÉS GARCÍA", "ARTURO PADILLA", "FABIÁN ROJAS", "JAVIER MUÑOZ"],
+          colonias: [
+            { v: "Punta del Este", w: 30 }, { v: "Jardines de Jerez", w: 24 },
+            { v: "Parques la Noria", w: 20 }, { v: "Real Delta", w: 14 },
+            { v: "Valle de Jerez", w: 12 }, { v: "Foráneo - Silao", w: 8 }
+          ],
+          channels: [
+            { v: "Ya nos había visitado", w: 38 }, { v: "Redes Sociales/Radio", w: 30 },
+            { v: "Pasando por la plaza", w: 18 }, { v: "Recomendación", w: 10 }, { v: "Otra sucursal", w: 4 }
+          ],
+          socials: [{ v: "TikTok", w: 42 }, { v: "Instagram", w: 32 }, { v: "Facebook", w: 12 }, { v: "Foodie", w: 10 }, { v: "Radio", w: 4 }],
+          ratings: [{ v: "Excelente", w: 72 }, { v: "Bueno", w: 20 }, { v: "Regular", w: 6 }, { v: "Malo", w: 2 }],
+          recs: [{ v: "Definitivamente sí", w: 74 }, { v: "Probablemente sí", w: 18 }, { v: "Tal vez", w: 6 }, { v: "No", w: 2 }],
+          ages: ["18 a 25 años", "26 a 35 años", "36 a 45 años", "Menores de 12", "Vine solo(a)"],
+          promos: ["2x1 en boneless los miércoles", "Tarros en promo en Champions", "Más salsa mango habanero", "Combo cumpleañero con postre"]
+        },
+        {
+          branch: "CENTROMAX",
+          count: 20 + Math.floor(Math.random() * 9),
+          waiters: [
+            "MESERO 1 (PRUEBA)", "MESERO 2 (PRUEBA)", "MESERO 3 (PRUEBA)",
+            "MESERO 4 (PRUEBA)", "MESERO 5 (PRUEBA)", "MESERO 6 (PRUEBA)"
+          ],
+          leaders: ["ANDREA TAPIA", "CARLOS TAPIA", "RICHARD VILLEGAS", "SAMIR OROZCO"],
+          colonias: [
+            { v: "San Isidro", w: 30 }, { v: "León Moderno", w: 24 },
+            { v: "Cerrito de Jerez", w: 18 }, { v: "Santa María del Granjeno", w: 16 },
+            { v: "Maravillas", w: 12 }
+          ],
+          channels: [
+            { v: "Pasando por la plaza", w: 34 }, { v: "Redes Sociales/Radio", w: 28 },
+            { v: "Ya nos había visitado", w: 20 }, { v: "Recomendación", w: 12 }, { v: "Otra sucursal", w: 6 }
+          ],
+          socials: [{ v: "Facebook", w: 38 }, { v: "Radio", w: 26 }, { v: "TikTok", w: 20 }, { v: "Instagram", w: 10 }, { v: "Foodie", w: 6 }],
+          ratings: [{ v: "Excelente", w: 46 }, { v: "Bueno", w: 28 }, { v: "Regular", w: 17 }, { v: "Malo", w: 9 }],
+          recs: [{ v: "Definitivamente sí", w: 48 }, { v: "Probablemente sí", w: 26 }, { v: "Tal vez", w: 16 }, { v: "No", w: 10 }],
+          ages: ["26 a 35 años", "36 a 45 años", "46 a 59 años", "12 a 17 años", "60 años o más"],
+          promos: ["Combo familiar de domingo", "Bebidas al 2x1 entre semana", "Porción extra de papas gajo", "Paquete godín de comida"]
+        },
+        {
+          branch: "GALERIAS",
+          count: 13 + Math.floor(Math.random() * 8),
+          waiters: [
+            "MESERO 1 (GALERÍAS)", "MESERO 2 (GALERÍAS)", "MESERO 3 (GALERÍAS)",
+            "MESERO 4 (GALERÍAS)", "MESERO 5 (GALERÍAS)", "MESERO 6 (GALERÍAS)"
+          ],
+          leaders: ["LÍDER 1 (GALERÍAS)", "LÍDER 2 (GALERÍAS)", "LÍDER 3 (GALERÍAS)", "LÍDER 4 (GALERÍAS)"],
+          colonias: [
+            { v: "Jardines del Moral", w: 28 }, { v: "Lomas del Campestre", w: 24 },
+            { v: "Gran Jardín", w: 20 }, { v: "Panorama", w: 16 },
+            { v: "Foráneo - Guadalajara", w: 12 }
+          ],
+          channels: [
+            { v: "Redes Sociales/Radio", w: 36 }, { v: "Recomendación", w: 26 },
+            { v: "Otra sucursal", w: 18 }, { v: "Pasando por la plaza", w: 12 }, { v: "Ya nos había visitado", w: 8 }
+          ],
+          socials: [{ v: "Foodie", w: 36 }, { v: "Instagram", w: 34 }, { v: "TikTok", w: 20 }, { v: "Facebook", w: 6 }, { v: "Radio", w: 4 }],
+          ratings: [{ v: "Excelente", w: 64 }, { v: "Bueno", w: 24 }, { v: "Regular", w: 9 }, { v: "Malo", w: 3 }],
+          recs: [{ v: "Definitivamente sí", w: 68 }, { v: "Probablemente sí", w: 22 }, { v: "Tal vez", w: 7 }, { v: "No", w: 3 }],
+          ages: ["18 a 25 años", "26 a 35 años", "46 a 59 años", "Vine solo(a)"],
+          promos: ["Cerveza artesanal en promo", "Menú kids con bebida", "Descuento con ticket de cine", "Alitas bañadas en dos salsas"]
+        }
+      ];
+
+      const names = ["Fernando", "Mariana", "Roberto", "Daniela", "Alejandro", "Paola", "Jorge", "Camila", "Eduardo", "Renata", "Miguel", "Karla"];
+      const reasonsMap = {
+        Bueno: ["Buen sabor pero tardó un poco", "Todo rico, porción justa", "Buen servicio, solo faltó hielo"],
+        Regular: ["Llegaron tibias las alitas", "El mesero tardó en traer la cuenta", "Faltó salsa en los boneless"],
+        Malo: ["Demasiada espera en cocina", "La bebida llegó sin gas", "Confundieron la salsa de la orden"]
+      };
+      const recReasons = ["Buen ambiente para ver partidos", "Muy buenas salsas y atención", "Se tardaron un poco pero todo rico", "Excelente lugar para venir con amigos"];
+
+      const rows = [];
+      const now = new Date();
+      let seq = 1;
+
+      profiles.forEach(p => {
+        for (let i = 0; i < p.count; i++) {
+          const d = new Date(now);
+          d.setDate(now.getDate() - Math.floor(Math.random() * 18));
+          d.setHours(13 + Math.floor(Math.random() * 10), Math.floor(Math.random() * 60), 0, 0);
+
+          const ch = pickWeighted(p.channels);
+          const alim = pickWeighted(p.ratings);
+          const beb = pickWeighted(p.ratings);
+          const serv = pickWeighted(p.ratings);
+          const rec = pickWeighted(p.recs);
+          const col = pickWeighted(p.colonias);
+          const clientName = `${pickRandom(names)} ${String.fromCharCode(65 + (seq % 20))}.`;
+
+          rows.push({
+            "Fecha Registro": d.toISOString(),
+            "Sucursal": p.branch,
+            "Mesa": String(1 + Math.floor(Math.random() * 24)),
+            "Mesero": pickRandom(p.waiters),
+            "Lider": pickRandom(p.leaders),
+            "Como se entero": ch,
+            "Detalle entero": ch === "Redes Sociales/Radio" ? pickWeighted(p.socials) : "",
+            "Visitas": ch === "Ya nos había visitado" ? pickRandom(["2 visitas", "3 a 5 visitas", "6 a 10 visitas", "Más de 10 visitas"]) : "",
+            "Alimentos": alim,
+            "Alimentos Por que": alim === "Excelente" ? "" : pickRandom(reasonsMap[alim]),
+            "Bebidas": beb,
+            "Bebidas Por que": beb === "Excelente" ? "" : pickRandom(reasonsMap[beb]),
+            "Servicio": serv,
+            "Servicio Por que": serv === "Excelente" ? "" : pickRandom(reasonsMap[serv]),
+            "Promo o Cambio": pickRandom(p.promos),
+            "Recomienda": rec,
+            "Recomienda Por que": pickRandom(recReasons),
+            "Nombre": clientName,
+            "Fecha Nacimiento": `199${seq % 10}-0${1 + (seq % 9)}-${10 + (seq % 18)}`,
+            "Telefono": `477${Math.floor(1000000 + Math.random() * 8999999)}`,
+            "Correo": `cliente${seq}@ejemplo.com`,
+            "Calle y Numero": `Av. Principal #${100 + seq * 3}`,
+            "Colonia": col,
+            "Edades Acompanantes": pickRandom(p.ages),
+            "Comentario General": Math.random() < 0.35 ? "Muy buen ambiente y pantallas claras." : ""
+          });
+          seq++;
+        }
+      });
+
+      return rows.sort((a, b) => new Date(a["Fecha Registro"]) - new Date(b["Fecha Registro"]));
+    }
+
+    // ================= FILTROS EN CASCADA POR SUCURSAL =================
+    function refreshCascadingFilters() {
+      const source = getActiveSource();
+      const branchVal = document.getElementById("filterBranch").value;
+
+      // Solo extrae Meseros, Líderes y Colonias de la sucursal seleccionada (o de todas si está en ALL)
+      const branchScoped = branchVal === "ALL"
+        ? source
+        : source.filter(r => (r["Sucursal"] || "").toUpperCase() === branchVal);
+
       const fillSelect = (id, labelAll, values) => {
         const sel = document.getElementById(id);
-        const cur = sel.value;
+        const prev = sel.value;
         const uniq = Array.from(new Set(values.filter(Boolean))).sort();
         sel.innerHTML = `<option value="ALL">${labelAll}</option>` +
           uniq.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join("");
-        if (uniq.includes(cur)) sel.value = cur;
+        sel.value = uniq.includes(prev) ? prev : "ALL";
       };
 
-      fillSelect("filterWaiter", "Todos", source.map(r => (r["Mesero"] || "").trim()));
-      fillSelect("filterLeader", "Todos", source.map(r => getLider(r)));
-      fillSelect("filterColonia", "Todas las colonias", source.map(r => getColonia(r)));
+      fillSelect("filterWaiter", "Todos", branchScoped.map(r => (r["Mesero"] || "").trim()));
+      fillSelect("filterLeader", "Todos", branchScoped.map(r => getLider(r)));
+      fillSelect("filterColonia", "Todas las colonias", branchScoped.map(r => getColonia(r)));
     }
 
     function parseDateSafe(val) {
@@ -902,7 +1004,7 @@
     }
 
     function getFilteredData() {
-      const source = demoMode ? getDemoData() : liveData;
+      const source = getActiveSource();
       const fromVal = document.getElementById("dateFrom").value;
       const toVal = document.getElementById("dateTo").value;
       const branchVal = document.getElementById("filterBranch").value;
@@ -1058,7 +1160,6 @@
       document.getElementById("cmMeta").textContent =
         `${r["Sucursal"] || "CW"} · ${dateStr} · Mesa ${r["Mesa"] || "-"} · Mesero: ${r["Mesero"] || "-"}${lider ? " · Líder: " + lider : ""}`;
 
-      // Botones WhatsApp y Llamada
       const cleanPhone = String(r["Telefono"] || "").replace(/\D/g, "");
       const waBtn = document.getElementById("cmWaBtn");
       const callBtn = document.getElementById("cmCallBtn");
@@ -1123,6 +1224,7 @@
               <thead>
                 <tr>
                   <th>Fecha</th>
+                  <th>Sucursal</th>
                   <th>Cliente</th>
                   <th>Teléfono</th>
                   <th>Colonia</th>
@@ -1140,6 +1242,7 @@
                   return `
                     <tr data-idx="${idx}">
                       <td>${ds}</td>
+                      <td><strong>${esc(r["Sucursal"] || "-")}</strong></td>
                       <td><strong>${esc(r["Nombre"] || "Anónimo")}</strong></td>
                       <td>${esc(r["Telefono"] || "-")}</td>
                       <td>${esc(getColonia(r) || "-")}</td>
@@ -1255,7 +1358,7 @@
       });
     }
 
-    // Eventos filtros
+    // ================= EVENTOS FILTROS =================
     document.querySelectorAll(".qdate-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".qdate-btn").forEach(b => b.classList.remove("active"));
@@ -1278,7 +1381,13 @@
       });
     });
 
-    ["dateFrom", "dateTo", "filterBranch", "filterWaiter", "filterLeader", "filterColonia", "filterRating"].forEach(id => {
+    // Cambio de sucursal actualiza primero los filtros dependientes (Mesero, Líder, Colonia)
+    document.getElementById("filterBranch").addEventListener("change", () => {
+      refreshCascadingFilters();
+      renderDashboard();
+    });
+
+    ["dateFrom", "dateTo", "filterWaiter", "filterLeader", "filterColonia", "filterRating"].forEach(id => {
       document.getElementById(id).addEventListener("change", () => {
         if (id === "dateFrom" || id === "dateTo") {
           document.querySelectorAll(".qdate-btn").forEach(b => b.classList.remove("active"));
@@ -1299,8 +1408,14 @@
     });
 
     document.getElementById("refreshBtn").addEventListener("click", () => {
-      if (demoMode) renderDashboard();
-      else loadLiveData();
+      if (demoMode) {
+        demoDataCache = buildDemoData();
+        refreshCascadingFilters();
+        document.getElementById("statusText").textContent = `Modo Demo · ${demoDataCache.length} encuestas aleatorias (3 sucursales)`;
+        renderDashboard();
+      } else {
+        loadLiveData();
+      }
     });
 
     document.getElementById("demoToggleBtn").addEventListener("click", (e) => {
@@ -1309,10 +1424,14 @@
       e.target.textContent = demoMode ? "Demo Activo" : "Modo Demo";
       document.getElementById("liveDot").style.background = demoMode ? "#fbbf24" : "#4ade80";
       document.getElementById("liveDot").style.boxShadow = demoMode ? "0 0 6px #fbbf24" : "0 0 6px #4ade80";
-      const src = demoMode ? getDemoData() : liveData;
-      populateDynamicFilters(src);
+
+      if (demoMode && demoDataCache.length === 0) {
+        demoDataCache = buildDemoData();
+      }
+
+      refreshCascadingFilters();
       document.getElementById("statusText").textContent = demoMode
-        ? "Modo Demo · 42 encuestas simuladas"
+        ? `Modo Demo · ${demoDataCache.length} encuestas aleatorias (3 sucursales)`
         : `En vivo · ${liveData.length} encuestas`;
       renderDashboard();
     });
