@@ -160,9 +160,10 @@
       font-weight: 800;
       margin: 0 0 12px;
       display: flex;
-      align-items: baseline;
+      align-items: center;
       gap: 8px;
       color: var(--text);
+      flex-wrap: wrap;
     }
     .q-num { color: var(--wimbledon); font-weight: 900; }
     .req {
@@ -190,6 +191,52 @@
       letter-spacing: 0.5px;
       font-weight: 700;
       white-space: nowrap;
+    }
+
+    /* Barra de bloqueo de sucursal */
+    .lock-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      flex-wrap: wrap;
+    }
+    .lock-info {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .lock-btn {
+      background: var(--surface-soft);
+      border: 1.5px solid var(--gold);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+    .lock-btn:hover { background: #f8f1dc; }
+    .locked-bar {
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--green-tint);
+      border: 1.5px solid rgba(0, 112, 60, 0.28);
+      border-radius: 8px;
+      padding: 10px 12px;
+      flex-wrap: wrap;
+    }
+    .locked-bar strong {
+      color: var(--wimbledon);
+      font-size: 0.92rem;
+      letter-spacing: 0.5px;
     }
 
     .options-grid { display: grid; gap: 8px; margin-bottom: 6px; }
@@ -309,6 +356,7 @@
     @media (max-width: 640px) {
       .grid-3, .grid-4 { grid-template-columns: repeat(2, 1fr); }
       .grid-5 { grid-template-columns: repeat(3, 1fr); }
+      #branchGrid { grid-template-columns: repeat(3, 1fr); }
       .form-grid { grid-template-columns: 1fr; }
       .brand-logo { height: 28px; max-width: 160px; }
       .survey-title { font-size: 1.08rem; }
@@ -455,10 +503,28 @@
       <!-- ==================== PASO 0: SOLO STAFF ==================== -->
       <section class="step active" id="stepStaff">
         <div class="card staff-card">
-          <div class="q-title">Sucursal activa</div>
-          <div class="options-grid grid-2" id="branchGrid" style="margin-bottom: 0;">
-            <button type="button" class="opt-btn" data-branch="ALTACIA">ALTACIA</button>
-            <button type="button" class="opt-btn" data-branch="CENTROMAX">CENTROMAX</button>
+          <div class="q-title">
+            Sucursal activa
+            <span class="opt-tag" id="branchStatusTag">Editable</span>
+          </div>
+
+          <!-- Vista desbloqueada -->
+          <div id="branchUnlockedWrap">
+            <div class="options-grid grid-3" id="branchGrid" style="margin-bottom: 0;">
+              <button type="button" class="opt-btn" data-branch="ALTACIA">ALTACIA</button>
+              <button type="button" class="opt-btn" data-branch="CENTROMAX">CENTROMAX</button>
+              <button type="button" class="opt-btn" data-branch="GALERIAS">GALERÍAS</button>
+            </div>
+            <div class="lock-row">
+              <span class="lock-info">Al fijarla, esta tablet siempre abrirá en esa sucursal.</span>
+              <button type="button" class="lock-btn" id="lockBranchBtn">🔒 Fijar sucursal</button>
+            </div>
+          </div>
+
+          <!-- Vista bloqueada -->
+          <div class="locked-bar" id="branchLockedWrap">
+            <strong id="lockedBranchLabel">🔒 SUCURSAL FIJA: ALTACIA</strong>
+            <button type="button" class="lock-btn" id="unlockBranchBtn">🔓 Cambiar (PIN)</button>
           </div>
         </div>
 
@@ -472,7 +538,7 @@
 
         <div class="card staff-card" id="staffMeseroCard">
           <div class="q-title">
-            Mesero que atendió
+            Mesero que atendió (<span id="waiterBranchLabel">ALTACIA</span>)
             <span class="req">Obligatorio</span>
           </div>
           <div class="options-grid grid-3" id="waiterChips" style="margin-bottom: 10px;"></div>
@@ -482,7 +548,7 @@
 
         <div class="card staff-card" id="staffLiderCard">
           <div class="q-title">
-            Líder que cobra la cuenta
+            Líder que cobra la cuenta (<span id="leaderBranchLabel">ALTACIA</span>)
             <span class="req">Obligatorio</span>
           </div>
           <div class="options-grid grid-2" id="leaderChips" style="margin-bottom: 10px;"></div>
@@ -659,7 +725,6 @@
               <input type="email" id="correo" placeholder="correo@ejemplo.com" />
             </div>
 
-            <!-- Domicilio dividido en 2 renglones -->
             <div class="full-width">
               <label class="field-label">Calle y número <span class="opt-hint">(opcional — para sorpresas a domicilio)</span></label>
               <input type="text" id="calle_numero" placeholder="Escribe tu calle y número..." autocomplete="street-address" />
@@ -675,7 +740,6 @@
               />
               <div class="colonia-list" id="coloniaList"></div>
 
-              <!-- Campo dinámico si eligen visitante foráneo -->
               <div class="sub-box" id="foraneoBox">
                 <label class="field-label">¿De qué ciudad o estado nos visitas?</label>
                 <input type="text" id="foraneo_ciudad" placeholder="Ej. Guadalajara, Silao, Querétaro, CDMX..." />
@@ -741,16 +805,16 @@
     </form>
   </div>
 
-  <!-- MODAL OCULTO DE PIN PARA REINICIAR -->
+  <!-- MODAL DE PIN (SIRVE PARA REINICIAR Y PARA DESBLOQUEAR SUCURSAL) -->
   <div class="modal-overlay" id="pinModal">
     <div class="modal-box">
-      <h3>Reiniciar Tablero</h3>
-      <p>Acceso exclusivo staff · Ingresa el PIN</p>
+      <h3 id="pinModalTitle">Reiniciar Tablero</h3>
+      <p id="pinModalDesc">Acceso exclusivo staff · Ingresa el PIN</p>
       <input type="password" id="resetPinInput" class="pin-input" maxlength="6" placeholder="••••" inputmode="numeric" />
       <div class="error-msg" id="resetPinErr" style="margin: 0 0 10px;">PIN incorrecto</div>
       <div class="modal-actions">
         <button type="button" class="btn-secondary" id="cancelPinBtn" style="flex: 1;">Cancelar</button>
-        <button type="button" class="btn-primary" id="confirmPinBtn" style="flex: 1;">Desbloquear</button>
+        <button type="button" class="btn-primary" id="confirmPinBtn" style="flex: 1;">Confirmar</button>
       </div>
     </div>
   </div>
@@ -759,24 +823,62 @@
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyLSkVuisTmbwT-_ZyFmH9FwbHzzRlak49E2FpQdiojAlzIUDh5orfu9bjIHwkNrKWq/exec";
     const STAFF_PIN = "2026";
 
-    const MESEROS_LISTA = [
-      "ALEXANDER LÓPEZ",
-      "ANDRÉS GARCÍA",
-      "AIRAM AYALA",
-      "CHARLY JUÁREZ",
-      "CHRISTIAN JARAMILLO",
-      "HUGO ZACARÍAS",
-      "MARIAN CAMPOS",
-      "PAULINA GARCÍA",
-      "XIMENA DE LA ROSA"
-    ];
-
-    const LIDERES_LISTA = [
-      "ANDRÉS GARCÍA",
-      "ARTURO PADILLA",
-      "FABIÁN ROJAS",
-      "JAVIER MUÑOZ"
-    ];
+    // ============================================================
+    // PLANTILLA POR SUCURSAL (EDITA AQUÍ LOS NOMBRES CUANDO QUIERAS)
+    // ============================================================
+    const STAFF_POR_SUCURSAL = {
+      ALTACIA: {
+        meseros: [
+          "ALEXANDER LÓPEZ",
+          "ANDRÉS GARCÍA",
+          "AIRAM AYALA",
+          "CHARLY JUÁREZ",
+          "CHRISTIAN JARAMILLO",
+          "HUGO ZACARÍAS",
+          "MARIAN CAMPOS",
+          "PAULINA GARCÍA",
+          "XIMENA DE LA ROSA"
+        ],
+        lideres: [
+          "ANDRÉS GARCÍA",
+          "ARTURO PADILLA",
+          "FABIÁN ROJAS",
+          "JAVIER MUÑOZ"
+        ]
+      },
+      CENTROMAX: {
+        meseros: [
+          "MESERO 1 (PRUEBA)",
+          "MESERO 2 (PRUEBA)",
+          "MESERO 3 (PRUEBA)",
+          "MESERO 4 (PRUEBA)",
+          "MESERO 5 (PRUEBA)",
+          "MESERO 6 (PRUEBA)"
+        ],
+        lideres: [
+          "ANDREA TAPIA",
+          "CARLOS TAPIA",
+          "RICHARD VILLEGAS",
+          "SAMIR OROZCO"
+        ]
+      },
+      GALERIAS: {
+        meseros: [
+          "MESERO 1 (GALERÍAS)",
+          "MESERO 2 (GALERÍAS)",
+          "MESERO 3 (GALERÍAS)",
+          "MESERO 4 (GALERÍAS)",
+          "MESERO 5 (GALERÍAS)",
+          "MESERO 6 (GALERÍAS)"
+        ],
+        lideres: [
+          "LÍDER 1 (GALERÍAS)",
+          "LÍDER 2 (GALERÍAS)",
+          "LÍDER 3 (GALERÍAS)",
+          "LÍDER 4 (GALERÍAS)"
+        ]
+      }
+    };
 
     const stepStaff = document.getElementById("stepStaff");
     const step1 = document.getElementById("step1");
@@ -793,57 +895,101 @@
     const errorStep1 = document.getElementById("errorStep1");
     const errorStep2 = document.getElementById("errorStep2");
 
-    // ================= SUCURSAL =================
-    let currentBranch = localStorage.getItem("cw_branch") || "ALTACIA";
-    function syncBranchUI() {
-      branchDisplay.textContent = currentBranch;
-      document.querySelectorAll("#branchGrid .opt-btn").forEach(btn => {
-        btn.classList.toggle("selected", btn.dataset.branch === currentBranch);
-      });
-    }
-    syncBranchUI();
-
-    document.querySelectorAll("#branchGrid .opt-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        currentBranch = btn.dataset.branch;
-        localStorage.setItem("cw_branch", currentBranch);
-        syncBranchUI();
-      });
-    });
-
-    // ================= MESEROS Y LÍDERES =================
     const waiterChipsWrap = document.getElementById("waiterChips");
     const leaderChipsWrap = document.getElementById("leaderChips");
+    const waiterBranchLabel = document.getElementById("waiterBranchLabel");
+    const leaderBranchLabel = document.getElementById("leaderBranchLabel");
     const mesaInput = document.getElementById("mesaInput");
     const meseroInput = document.getElementById("meseroInput");
     const liderInput = document.getElementById("liderInput");
 
-    MESEROS_LISTA.forEach(name => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "opt-btn";
-      btn.textContent = name;
-      btn.addEventListener("click", () => {
-        waiterChipsWrap.querySelectorAll(".opt-btn").forEach(b => b.classList.remove("selected"));
-        btn.classList.add("selected");
-        meseroInput.value = name;
-        document.getElementById("staffMeseroCard").classList.remove("error");
+    const branchUnlockedWrap = document.getElementById("branchUnlockedWrap");
+    const branchLockedWrap = document.getElementById("branchLockedWrap");
+    const lockedBranchLabel = document.getElementById("lockedBranchLabel");
+    const branchStatusTag = document.getElementById("branchStatusTag");
+
+    // ================= SUCURSAL + CANDADO =================
+    let currentBranch = localStorage.getItem("cw_branch") || "ALTACIA";
+    if (!STAFF_POR_SUCURSAL[currentBranch]) currentBranch = "ALTACIA";
+    let branchLocked = localStorage.getItem("cw_branch_locked") === "1";
+
+    function renderStaffForBranch(branch) {
+      const cfg = STAFF_POR_SUCURSAL[branch] || STAFF_POR_SUCURSAL.ALTACIA;
+      waiterBranchLabel.textContent = branch;
+      leaderBranchLabel.textContent = branch;
+
+      waiterChipsWrap.innerHTML = "";
+      cfg.meseros.forEach(name => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "opt-btn";
+        btn.textContent = name;
+        btn.addEventListener("click", () => {
+          waiterChipsWrap.querySelectorAll(".opt-btn").forEach(b => b.classList.remove("selected"));
+          btn.classList.add("selected");
+          meseroInput.value = name;
+          document.getElementById("staffMeseroCard").classList.remove("error");
+        });
+        waiterChipsWrap.appendChild(btn);
       });
-      waiterChipsWrap.appendChild(btn);
+
+      leaderChipsWrap.innerHTML = "";
+      cfg.lideres.forEach(name => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "opt-btn";
+        btn.textContent = name;
+        btn.addEventListener("click", () => {
+          leaderChipsWrap.querySelectorAll(".opt-btn").forEach(b => b.classList.remove("selected"));
+          btn.classList.add("selected");
+          liderInput.value = name;
+          document.getElementById("staffLiderCard").classList.remove("error");
+        });
+        leaderChipsWrap.appendChild(btn);
+      });
+    }
+
+    function syncBranchUI() {
+      branchDisplay.textContent = currentBranch;
+      lockedBranchLabel.textContent = `🔒 SUCURSAL FIJA: ${currentBranch}`;
+      document.querySelectorAll("#branchGrid .opt-btn").forEach(btn => {
+        btn.classList.toggle("selected", btn.dataset.branch === currentBranch);
+      });
+
+      if (branchLocked) {
+        branchUnlockedWrap.style.display = "none";
+        branchLockedWrap.style.display = "flex";
+        branchStatusTag.textContent = "Fijada";
+      } else {
+        branchUnlockedWrap.style.display = "block";
+        branchLockedWrap.style.display = "none";
+        branchStatusTag.textContent = "Editable";
+      }
+    }
+
+    syncBranchUI();
+    renderStaffForBranch(currentBranch);
+
+    document.querySelectorAll("#branchGrid .opt-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (branchLocked) return;
+        currentBranch = btn.dataset.branch;
+        localStorage.setItem("cw_branch", currentBranch);
+        meseroInput.value = "";
+        liderInput.value = "";
+        syncBranchUI();
+        renderStaffForBranch(currentBranch);
+      });
     });
 
-    LIDERES_LISTA.forEach(name => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "opt-btn";
-      btn.textContent = name;
-      btn.addEventListener("click", () => {
-        leaderChipsWrap.querySelectorAll(".opt-btn").forEach(b => b.classList.remove("selected"));
-        btn.classList.add("selected");
-        liderInput.value = name;
-        document.getElementById("staffLiderCard").classList.remove("error");
-      });
-      leaderChipsWrap.appendChild(btn);
+    document.getElementById("lockBranchBtn").addEventListener("click", () => {
+      branchLocked = true;
+      localStorage.setItem("cw_branch_locked", "1");
+      syncBranchUI();
+    });
+
+    document.getElementById("unlockBranchBtn").addEventListener("click", () => {
+      openPinModal("unlockBranch");
     });
 
     meseroInput.addEventListener("input", () => {
@@ -1207,23 +1353,38 @@
       }
     });
 
-    // ================= CANDADO OCULTO (3 TOQUES + PIN) =================
+    // ================= MODAL PIN (REINICIAR + DESBLOQUEAR SUCURSAL) =================
     const secretTrigger = document.getElementById("secretResetTrigger");
     const pinModal = document.getElementById("pinModal");
+    const pinModalTitle = document.getElementById("pinModalTitle");
+    const pinModalDesc = document.getElementById("pinModalDesc");
     const resetPinInput = document.getElementById("resetPinInput");
     const resetPinErr = document.getElementById("resetPinErr");
+    let pinMode = "reset";
     let tapCount = 0;
     let tapTimer = null;
+
+    function openPinModal(mode) {
+      pinMode = mode;
+      resetPinInput.value = "";
+      resetPinErr.style.display = "none";
+      if (mode === "unlockBranch") {
+        pinModalTitle.textContent = "Cambiar Sucursal";
+        pinModalDesc.textContent = "Ingresa el PIN para desbloquear el selector de sucursal";
+      } else {
+        pinModalTitle.textContent = "Reiniciar Tablero";
+        pinModalDesc.textContent = "Acceso exclusivo staff · Ingresa el PIN";
+      }
+      pinModal.classList.add("open");
+      setTimeout(() => resetPinInput.focus(), 80);
+    }
 
     secretTrigger.addEventListener("click", () => {
       tapCount++;
       clearTimeout(tapTimer);
       if (tapCount >= 3) {
         tapCount = 0;
-        resetPinInput.value = "";
-        resetPinErr.style.display = "none";
-        pinModal.classList.add("open");
-        setTimeout(() => resetPinInput.focus(), 80);
+        openPinModal("reset");
       } else {
         tapTimer = setTimeout(() => { tapCount = 0; }, 1200);
       }
@@ -1231,10 +1392,16 @@
 
     document.getElementById("cancelPinBtn").addEventListener("click", () => pinModal.classList.remove("open"));
 
-    function verifyResetPin() {
+    function verifyPinAction() {
       if (resetPinInput.value.trim() === STAFF_PIN) {
         pinModal.classList.remove("open");
-        resetToStaffScreen();
+        if (pinMode === "unlockBranch") {
+          branchLocked = false;
+          localStorage.setItem("cw_branch_locked", "0");
+          syncBranchUI();
+        } else {
+          resetToStaffScreen();
+        }
       } else {
         resetPinErr.style.display = "block";
         resetPinInput.value = "";
@@ -1242,8 +1409,8 @@
       }
     }
 
-    document.getElementById("confirmPinBtn").addEventListener("click", verifyResetPin);
-    resetPinInput.addEventListener("keydown", e => { if (e.key === "Enter") verifyResetPin(); });
+    document.getElementById("confirmPinBtn").addEventListener("click", verifyPinAction);
+    resetPinInput.addEventListener("keydown", e => { if (e.key === "Enter") verifyPinAction(); });
 
     function resetToStaffScreen() {
       document.getElementById("surveyForm").reset();
@@ -1257,7 +1424,9 @@
       errorStaff.style.display = "none";
       errorStep1.style.display = "none";
       errorStep2.style.display = "none";
+
       syncBranchUI();
+      renderStaffForBranch(currentBranch);
 
       const submitBtn = document.getElementById("submitBtn");
       submitBtn.disabled = false;
