@@ -160,7 +160,7 @@
       min-width: 135px;
       flex: 1 1 140px;
     }
-    .filter-group.auto-width { flex: 0 0 auto; }
+    .filter-group.auto-width { flex: 0 0 auto; min-width: 0; }
     .filter-group.search-box { flex: 1.6 1 220px; }
 
     .filter-group label {
@@ -220,17 +220,67 @@
     }
     .date-picker-slot.visible { display: flex; }
 
+    /* Semana: input + cuadro verde SIEMPRE lado a lado */
+    .week-inline {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: nowrap;
+      width: 100%;
+    }
+    .week-inline input[type="date"] {
+      width: 136px;
+      flex-shrink: 0;
+      padding: 8px 8px;
+    }
     .week-badge {
       display: inline-flex;
       align-items: center;
-      padding: 8px 12px;
+      justify-content: center;
+      padding: 8px 11px;
       background: var(--green-soft);
-      border: 1px solid rgba(0, 112, 60, 0.25);
+      border: 1px solid rgba(0, 112, 60, 0.28);
       color: var(--wimbledon);
       border-radius: 8px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 800;
       white-space: nowrap;
+      min-height: 37px;
+    }
+
+    /* Mes personalizado en formato "DIC 2026" */
+    .month-picker-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-width: 138px;
+      padding: 8px 12px;
+      border: 1.5px solid var(--wimbledon);
+      border-radius: 8px;
+      background: #ffffff;
+      color: var(--text);
+      font-size: 0.86rem;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .month-picker-wrap .chevron {
+      font-size: 0.72rem;
+      color: var(--wimbledon);
+      pointer-events: none;
+    }
+    .month-picker-wrap input[type="month"] {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+      border: none;
+      padding: 0;
     }
 
     /* KPIs */
@@ -248,6 +298,99 @@
     .kpi-value { font-size: 2.15rem; font-weight: 900; color: var(--wimbledon); margin: 6px 0 2px; line-height: 1.05; font-variant-numeric: tabular-nums; }
     .kpi-card.gold .kpi-value { color: var(--gold); }
     .kpi-sub { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+
+    /* ================= COMPARATIVA ENTRE SUCURSALES (SOLO EN TODAS) ================= */
+    .compare-section {
+      background: var(--surface);
+      border: 1.5px solid rgba(0, 112, 60, 0.28);
+      border-top: 5px solid var(--gold);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 6px 18px rgba(0, 112, 60, 0.07);
+    }
+    .compare-section.hidden { display: none; }
+
+    .compare-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .compare-title-wrap h3 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--wimbledon);
+    }
+    .compare-title-wrap span {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .compare-scorecards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .branch-mini {
+      background: var(--surface-2);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 13px;
+    }
+    .branch-mini.leader-card {
+      border-color: var(--gold);
+      background: var(--gold-soft);
+    }
+    .bm-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .bm-head strong {
+      font-size: 0.84rem;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      color: var(--text);
+    }
+    .bm-crown {
+      font-size: 0.68rem;
+      font-weight: 800;
+      background: var(--gold);
+      color: #ffffff;
+      padding: 2px 7px;
+      border-radius: 99px;
+      text-transform: uppercase;
+    }
+    .bm-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      text-align: center;
+    }
+    .bm-stat small {
+      display: block;
+      font-size: 0.62rem;
+      color: var(--muted);
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+    .bm-stat span {
+      font-size: 0.92rem;
+      font-weight: 900;
+      color: var(--wimbledon);
+    }
+    .bm-stat span.alert-num { color: var(--danger); }
 
     /* Gráficas */
     .charts-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 16px; }
@@ -467,6 +610,7 @@
     @media (max-width: 960px) {
       .kpi-grid { grid-template-columns: repeat(2, 1fr); }
       .charts-grid { grid-template-columns: 1fr; }
+      .compare-scorecards { grid-template-columns: 1fr; }
     }
     @media (max-width: 680px) {
       .container { padding: 12px 12px 40px; }
@@ -484,6 +628,8 @@
       .topbar-actions { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
       .top-btn { padding: 8px 6px; font-size: 0.72rem; text-align: center; }
       .pill-btn { padding: 7px 10px; font-size: 0.74rem; }
+      .week-inline input[type="date"] { width: 124px; font-size: 0.8rem; }
+      .week-badge { font-size: 0.72rem; padding: 8px 8px; }
     }
     @media (max-width: 480px) {
       .kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
@@ -551,7 +697,7 @@
 
     <!-- FILTROS EN CASCADA -->
     <section class="filters-card">
-      <!-- 1. SUCURSALES (HASTA ARRIBA) -->
+      <!-- 1. SUCURSALES -->
       <div class="filter-row">
         <div class="filter-group auto-width">
           <label>Sucursal</label>
@@ -585,20 +731,26 @@
           </div>
         </div>
 
-        <!-- Selector SEMANA (1 input, siempre Lunes a Domingo) -->
+        <!-- Selector SEMANA (1 input + cuadro verde SIEMPRE a la derecha) -->
         <div class="date-picker-slot" id="slotWeek">
-          <div class="filter-group auto-width">
+          <div class="filter-group auto-width" style="width: 100%;">
             <label>Seleccionar semana (Lun–Dom)</label>
-            <input type="date" id="inputWeek" />
+            <div class="week-inline">
+              <input type="date" id="inputWeek" />
+              <span class="week-badge" id="weekRangeLabel">Lun – Dom</span>
+            </div>
           </div>
-          <span class="week-badge" id="weekRangeLabel">Lun – Dom</span>
         </div>
 
-        <!-- Selector MES (1 input) -->
+        <!-- Selector MES (formato abreviado "DIC 2026") -->
         <div class="date-picker-slot" id="slotMonth">
           <div class="filter-group auto-width">
             <label>Seleccionar mes</label>
-            <input type="month" id="inputMonth" />
+            <div class="month-picker-wrap" id="monthPickerBox">
+              <span id="monthDisplayText">DIC 2026</span>
+              <span class="chevron">▼</span>
+              <input type="month" id="inputMonth" />
+            </div>
           </div>
         </div>
 
@@ -656,7 +808,7 @@
       </div>
     </section>
 
-    <!-- KPIs -->
+    <!-- KPIs GENERALES -->
     <section class="kpi-grid">
       <div class="kpi-card">
         <div class="kpi-label">Total Encuestas</div>
@@ -680,7 +832,26 @@
       </div>
     </section>
 
-    <!-- GRÁFICAS -->
+    <!-- ================= COMPARATIVA ENTRE SUCURSALES (SOLO VISIBLE EN "TODAS") ================= -->
+    <section class="compare-section" id="branchCompareSection">
+      <div class="compare-top">
+        <div class="compare-title-wrap">
+          <h3>🏆 Comparativa entre Sucursales</h3>
+          <span>Vista exclusiva al seleccionar TODAS · Respeta el periodo y filtros activos</span>
+        </div>
+        <div class="btn-group" id="compareMetricButtons">
+          <button type="button" class="pill-btn active" data-metric="kpis">KPIs Clave (%)</button>
+          <button type="button" class="pill-btn" data-metric="areas">Excelencia por Área (%)</button>
+          <button type="button" class="pill-btn" data-metric="volume">Volumen vs Alertas</button>
+          <button type="button" class="pill-btn" data-metric="channels">Canales de Llegada</button>
+        </div>
+      </div>
+
+      <div class="compare-scorecards" id="compareScorecards"></div>
+      <div id="chartBranchCompare"></div>
+    </section>
+
+    <!-- GRÁFICAS GENERALES -->
     <section class="charts-grid">
       <div class="chart-card">
         <div class="chart-header">
@@ -759,6 +930,7 @@
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyLSkVuisTmbwT-_ZyFmH9FwbHzzRlak49E2FpQdiojAlzIUDh5orfu9bjIHwkNrKWq/exec";
     const DASHBOARD_PIN = "2026";
+    const MONTHS_SHORT = ["ENE", "FEB", "MAR", "ABR", "MAY", "JUN", "JUL", "AGO", "SEP", "OCT", "NOV", "DIC"];
 
     // PIN
     const pinOverlay = document.getElementById("pinOverlay");
@@ -794,7 +966,8 @@
     let currentTab = "detalle";
     let selectedBranch = "ALL";
     let selectedPeriod = "all"; // day | week | month | custom | all
-    let chartRatings, chartColonias, chartChannels, chartSocial, chartRecommend, chartAges, chartTrend;
+    let compareMetric = "kpis"; // kpis | areas | volume | channels
+    let chartBranchCompare, chartRatings, chartColonias, chartChannels, chartSocial, chartRecommend, chartAges, chartTrend;
 
     const commonAnim = {
       enabled: true, easing: "easeinout", speed: 700,
@@ -828,10 +1001,21 @@
       return new Date(y, m - 1, d);
     }
 
+    function formatMonthShort(ym) {
+      const [y, m] = (ym || toLocalYM(new Date())).split("-").map(Number);
+      if (!y || !m) return "MES";
+      return `${MONTHS_SHORT[m - 1]} ${y}`;
+    }
+
+    function updateMonthDisplay() {
+      const val = document.getElementById("inputMonth").value || toLocalYM(new Date());
+      document.getElementById("monthDisplayText").textContent = formatMonthShort(val);
+    }
+
     // Siempre Lunes 00:00:00 a Domingo 23:59:59
     function getMondaySundayRange(refDate) {
       const base = new Date(refDate.getFullYear(), refDate.getMonth(), refDate.getDate());
-      const dow = base.getDay(); // 0=Dom, 1=Lun ... 6=Sáb
+      const dow = base.getDay();
       const diffToMonday = dow === 0 ? -6 : 1 - dow;
       const monday = new Date(base);
       monday.setDate(base.getDate() + diffToMonday);
@@ -857,6 +1041,8 @@
     document.getElementById("inputDay").value = toLocalYMD(nowInit);
     document.getElementById("inputWeek").value = toLocalYMD(nowInit);
     document.getElementById("inputMonth").value = toLocalYM(nowInit);
+    updateMonthDisplay();
+
     const initWeek = getMondaySundayRange(nowInit);
     document.getElementById("dateFrom").value = toLocalYMD(initWeek.start);
     document.getElementById("dateTo").value = toLocalYMD(nowInit);
@@ -885,15 +1071,13 @@
       }
 
       if (selectedPeriod === "month") {
-        const val = document.getElementById("inputMonth").value;
-        const [y, m] = (val || toLocalYM(new Date())).split("-").map(Number);
+        const val = document.getElementById("inputMonth").value || toLocalYM(new Date());
+        const [y, m] = val.split("-").map(Number);
         const start = new Date(y, m - 1, 1, 0, 0, 0, 0);
         const end = new Date(y, m, 0, 23, 59, 59, 999);
-        const monthName = start.toLocaleDateString("es-MX", { month: "long", year: "numeric" });
-        return { start, end, label: `Mes: ${monthName}` };
+        return { start, end, label: `Mes: ${formatMonthShort(val)}` };
       }
 
-      // Personalizado
       const f = parseLocalYMD(document.getElementById("dateFrom").value);
       const t = parseLocalYMD(document.getElementById("dateTo").value);
       const start = f ? new Date(f.getFullYear(), f.getMonth(), f.getDate(), 0, 0, 0, 0) : null;
@@ -910,10 +1094,23 @@
       document.getElementById("slotMonth").classList.toggle("visible", selectedPeriod === "month");
       document.getElementById("slotCustom").classList.toggle("visible", selectedPeriod === "custom");
       if (selectedPeriod === "week") updateWeekLabel();
+      if (selectedPeriod === "month") updateMonthDisplay();
     }
 
     // ================= GRÁFICAS =================
     function initCharts() {
+      chartBranchCompare = new ApexCharts(document.querySelector("#chartBranchCompare"), {
+        chart: { type: "bar", height: 290, toolbar: { show: false }, animations: commonAnim, foreColor: "#475569", fontFamily: "inherit" },
+        grid: lightGrid,
+        plotOptions: { bar: { borderRadius: 6, columnWidth: "58%" } },
+        colors: ["#00703c", "#b8923a", "#0284c7", "#dc2626"],
+        dataLabels: { enabled: true, style: { fontSize: "11px" } },
+        xaxis: { categories: ["ALTACIA", "CENTROMAX", "GALERÍAS"] },
+        legend: { position: "top" },
+        series: []
+      });
+      chartBranchCompare.render();
+
       chartRatings = new ApexCharts(document.querySelector("#chartRatings"), {
         chart: { type: "bar", height: 280, toolbar: { show: false }, animations: commonAnim, foreColor: "#475569", fontFamily: "inherit" },
         grid: lightGrid,
@@ -1048,8 +1245,8 @@
             { v: "Pasando por la plaza", w: 18 }, { v: "Recomendación", w: 10 }, { v: "Otra sucursal", w: 4 }
           ],
           socials: [{ v: "TikTok", w: 42 }, { v: "Instagram", w: 32 }, { v: "Facebook", w: 12 }, { v: "Foodie", w: 10 }, { v: "Radio", w: 4 }],
-          ratings: [{ v: "Excelente", w: 72 }, { v: "Bueno", w: 20 }, { v: "Regular", w: 6 }, { v: "Malo", w: 2 }],
-          recs: [{ v: "Definitivamente sí", w: 74 }, { v: "Probablemente sí", w: 18 }, { v: "Tal vez", w: 6 }, { v: "No", w: 2 }],
+          ratings: [{ v: "Excelente", w: 74 }, { v: "Bueno", w: 18 }, { v: "Regular", w: 6 }, { v: "Malo", w: 2 }],
+          recs: [{ v: "Definitivamente sí", w: 76 }, { v: "Probablemente sí", w: 16 }, { v: "Tal vez", w: 6 }, { v: "No", w: 2 }],
           ages: ["18 a 25 años", "26 a 35 años", "36 a 45 años", "Menores de 12", "Vine solo(a)"],
           promos: ["2x1 en boneless los miércoles", "Tarros en promo en Champions", "Más salsa mango habanero", "Combo cumpleañero con postre"]
         },
@@ -1094,8 +1291,8 @@
             { v: "Otra sucursal", w: 18 }, { v: "Pasando por la plaza", w: 12 }, { v: "Ya nos había visitado", w: 8 }
           ],
           socials: [{ v: "Foodie", w: 36 }, { v: "Instagram", w: 34 }, { v: "TikTok", w: 20 }, { v: "Facebook", w: 6 }, { v: "Radio", w: 4 }],
-          ratings: [{ v: "Excelente", w: 64 }, { v: "Bueno", w: 24 }, { v: "Regular", w: 9 }, { v: "Malo", w: 3 }],
-          recs: [{ v: "Definitivamente sí", w: 68 }, { v: "Probablemente sí", w: 22 }, { v: "Tal vez", w: 7 }, { v: "No", w: 3 }],
+          ratings: [{ v: "Excelente", w: 62 }, { v: "Bueno", w: 25 }, { v: "Regular", w: 10 }, { v: "Malo", w: 3 }],
+          recs: [{ v: "Definitivamente sí", w: 66 }, { v: "Probablemente sí", w: 24 }, { v: "Tal vez", w: 7 }, { v: "No", w: 3 }],
           ages: ["18 a 25 años", "26 a 35 años", "46 a 59 años", "Vine solo(a)"],
           promos: ["Cerveza artesanal en promo", "Menú kids con bebida", "Descuento con ticket de cine", "Alitas bañadas en dos salsas"]
         }
@@ -1116,7 +1313,6 @@
       profiles.forEach(p => {
         for (let i = 0; i < p.count; i++) {
           const d = new Date(now);
-          // Garantizar encuestas hoy, esta semana, este mes y mes pasado para probar todos los filtros
           let daysAgo;
           if (i < 4) daysAgo = 0;
           else if (i < 10) daysAgo = 1 + Math.floor(Math.random() * 5);
@@ -1173,7 +1369,7 @@
       return isNaN(d.getTime()) ? null : d;
     }
 
-    // ================= FILTROS EN CASCADA (SUCURSAL + FECHA -> DESPLEGABLES) =================
+    // ================= FILTROS EN CASCADA =================
     function refreshCascadingFilters() {
       const source = getActiveSource();
       const { start, end } = getActiveDateBounds();
@@ -1260,6 +1456,132 @@
       requestAnimationFrame(tick);
     }
 
+    // ================= COMPARATIVA ENTRE SUCURSALES =================
+    function renderBranchComparison(rows) {
+      const section = document.getElementById("branchCompareSection");
+      if (selectedBranch !== "ALL") {
+        section.classList.add("hidden");
+        return;
+      }
+      section.classList.remove("hidden");
+
+      const branches = [
+        { code: "ALTACIA", label: "ALTACIA" },
+        { code: "CENTROMAX", label: "CENTROMAX" },
+        { code: "GALERIAS", label: "GALERÍAS" }
+      ];
+
+      const stats = branches.map(b => {
+        const list = rows.filter(r => (r["Sucursal"] || "").toUpperCase() === b.code);
+        const total = list.length;
+
+        let excAll = 0, totalRat = 0, recPos = 0, recu = 0, alerts = 0;
+        let excAlim = 0, excBeb = 0, excServ = 0;
+
+        list.forEach(r => {
+          ["Alimentos", "Bebidas", "Servicio"].forEach(k => {
+            if (r[k]) { totalRat++; if (r[k] === "Excelente") excAll++; }
+          });
+          if (r["Alimentos"] === "Excelente") excAlim++;
+          if (r["Bebidas"] === "Excelente") excBeb++;
+          if (r["Servicio"] === "Excelente") excServ++;
+          if (r["Recomienda"] === "Definitivamente sí" || r["Recomienda"] === "Probablemente sí") recPos++;
+          if (r["Como se entero"] === "Ya nos había visitado") recu++;
+          const isBad = v => v === "Regular" || v === "Malo";
+          if (isBad(r["Alimentos"]) || isBad(r["Bebidas"]) || isBad(r["Servicio"])) alerts++;
+        });
+
+        return {
+          ...b,
+          total,
+          pctExc: totalRat ? Math.round((excAll / totalRat) * 100) : 0,
+          pctRec: total ? Math.round((recPos / total) * 100) : 0,
+          pctRecu: total ? Math.round((recu / total) * 100) : 0,
+          pctAlim: total ? Math.round((excAlim / total) * 100) : 0,
+          pctBeb: total ? Math.round((excBeb / total) * 100) : 0,
+          pctServ: total ? Math.round((excServ / total) * 100) : 0,
+          alerts,
+          chSocial: list.filter(r => r["Como se entero"] === "Redes Sociales/Radio").length,
+          chPlaza: list.filter(r => r["Como se entero"] === "Pasando por la plaza").length,
+          chRecu: recu,
+          chRecom: list.filter(r => r["Como se entero"] === "Recomendación").length
+        };
+      });
+
+      // Detectar líder en Índice de Excelencia (solo si hay encuestas)
+      const maxExc = Math.max(...stats.map(s => s.total > 0 ? s.pctExc : -1));
+
+      document.getElementById("compareScorecards").innerHTML = stats.map(s => {
+        const isLeader = s.total > 0 && s.pctExc === maxExc;
+        return `
+          <div class="branch-mini ${isLeader ? "leader-card" : ""}">
+            <div class="bm-head">
+              <strong>${s.label}</strong>
+              ${isLeader ? `<span class="bm-crown">★ Líder Excelencia</span>` : ""}
+            </div>
+            <div class="bm-stats">
+              <div class="bm-stat"><small>Enc.</small><span>${s.total}</span></div>
+              <div class="bm-stat"><small>Excel.</small><span>${s.pctExc}%</span></div>
+              <div class="bm-stat"><small>Recom.</small><span>${s.pctRec}%</span></div>
+              <div class="bm-stat"><small>Alertas</small><span class="${s.alerts > 0 ? "alert-num" : ""}">${s.alerts}</span></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const cats = stats.map(s => s.label);
+
+      if (compareMetric === "kpis") {
+        chartBranchCompare.updateOptions({
+          xaxis: { categories: cats },
+          yaxis: { max: 100, labels: { formatter: v => v + "%" } },
+          dataLabels: { enabled: true, formatter: v => v + "%" },
+          colors: ["#00703c", "#b8923a", "#0284c7"]
+        });
+        chartBranchCompare.updateSeries([
+          { name: "Excelencia (%)", data: stats.map(s => s.pctExc) },
+          { name: "Recomendación (%)", data: stats.map(s => s.pctRec) },
+          { name: "Recurrentes (%)", data: stats.map(s => s.pctRecu) }
+        ]);
+      } else if (compareMetric === "areas") {
+        chartBranchCompare.updateOptions({
+          xaxis: { categories: cats },
+          yaxis: { max: 100, labels: { formatter: v => v + "%" } },
+          dataLabels: { enabled: true, formatter: v => v + "%" },
+          colors: ["#00703c", "#00a859", "#b8923a"]
+        });
+        chartBranchCompare.updateSeries([
+          { name: "Alimentos Excelente (%)", data: stats.map(s => s.pctAlim) },
+          { name: "Bebidas Excelente (%)", data: stats.map(s => s.pctBeb) },
+          { name: "Servicio Excelente (%)", data: stats.map(s => s.pctServ) }
+        ]);
+      } else if (compareMetric === "volume") {
+        chartBranchCompare.updateOptions({
+          xaxis: { categories: cats },
+          yaxis: { max: undefined, labels: { formatter: v => Math.round(v) } },
+          dataLabels: { enabled: true, formatter: v => v },
+          colors: ["#00703c", "#dc2626"]
+        });
+        chartBranchCompare.updateSeries([
+          { name: "Total Encuestas", data: stats.map(s => s.total) },
+          { name: "Alertas (Regular/Malo)", data: stats.map(s => s.alerts) }
+        ]);
+      } else {
+        chartBranchCompare.updateOptions({
+          xaxis: { categories: cats },
+          yaxis: { max: undefined, labels: { formatter: v => Math.round(v) } },
+          dataLabels: { enabled: true, formatter: v => v },
+          colors: ["#00703c", "#b8923a", "#0284c7", "#16a34a"]
+        });
+        chartBranchCompare.updateSeries([
+          { name: "Redes / Radio", data: stats.map(s => s.chSocial) },
+          { name: "Pasando por plaza", data: stats.map(s => s.chPlaza) },
+          { name: "Recurrentes", data: stats.map(s => s.chRecu) },
+          { name: "Recomendación", data: stats.map(s => s.chRecom) }
+        ]);
+      }
+    }
+
     function renderDashboard() {
       const rows = getFilteredData();
       currentFiltered = rows.slice().reverse();
@@ -1280,6 +1602,9 @@
       animateValue(document.getElementById("kpiExcelencia"), totalRatings ? Math.round((excCount / totalRatings) * 100) : 0, "%");
       animateValue(document.getElementById("kpiRecomienda"), total ? Math.round((recPos / total) * 100) : 0, "%");
       animateValue(document.getElementById("kpiRecurrentes"), total ? Math.round((recurrent / total) * 100) : 0, "%");
+
+      // Comparativa entre sucursales (solo cuando selectedBranch === "ALL")
+      renderBranchComparison(rows);
 
       const countBy = (field, val) => rows.filter(r => r[field] === val).length;
       chartRatings.updateSeries([
@@ -1548,7 +1873,6 @@
     }
 
     // ================= EVENTOS DE FILTROS =================
-    // 1. Botones de sucursal (cascada)
     document.querySelectorAll("#branchButtons .pill-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         selectedBranch = btn.dataset.branch;
@@ -1560,7 +1884,6 @@
       });
     });
 
-    // 2. Botones de periodo
     document.querySelectorAll("#periodButtons .pill-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         selectedPeriod = btn.dataset.period;
@@ -1572,6 +1895,7 @@
           updateWeekLabel();
         } else if (selectedPeriod === "month") {
           document.getElementById("inputMonth").value = toLocalYM(today);
+          updateMonthDisplay();
         }
         syncPeriodUI();
         refreshCascadingFilters();
@@ -1579,16 +1903,27 @@
       });
     });
 
+    // Botones de criterio dentro de la Comparativa entre Sucursales
+    document.querySelectorAll("#compareMetricButtons .pill-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        compareMetric = btn.dataset.metric;
+        document.querySelectorAll("#compareMetricButtons .pill-btn").forEach(b => {
+          b.classList.toggle("active", b === btn);
+        });
+        renderBranchComparison(getFilteredData());
+      });
+    });
+
     // Inputs de fecha
     ["inputDay", "inputWeek", "inputMonth", "dateFrom", "dateTo"].forEach(id => {
       document.getElementById(id).addEventListener("change", () => {
         if (id === "inputWeek") updateWeekLabel();
+        if (id === "inputMonth") updateMonthDisplay();
         refreshCascadingFilters();
         renderDashboard();
       });
     });
 
-    // Desplegables y buscador
     ["filterWaiter", "filterLeader", "filterColonia", "filterRating"].forEach(id => {
       document.getElementById(id).addEventListener("change", renderDashboard);
     });
